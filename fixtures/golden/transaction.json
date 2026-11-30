@@ -1,0 +1,2283 @@
+{
+ "resourceType": "Bundle",
+ "type": "transaction",
+ "entry": [
+  {
+   "fullUrl": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5",
+   "resource": {
+    "resourceType": "Patient",
+    "id": "8c78010c-8719-40c2-b6cc-fe03915c36c5",
+    "identifier": [
+     {
+      "system": "urn:phila:health-id",
+      "value": "PHL-7K2M-9QXR-5"
+     }
+    ],
+    "name": [
+     {
+      "text": "Nomvula Synthetic"
+     }
+    ],
+    "gender": "female",
+    "address": [
+     {
+      "text": "Ward 4, Made-up District"
+     }
+    ],
+    "birthDate": "1991-03-14",
+    "telecom": [
+     {
+      "system": "phone",
+      "value": "+263 77 000 0101"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/8c78010c-8719-40c2-b6cc-fe03915c36c5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35",
+   "resource": {
+    "resourceType": "Practitioner",
+    "id": "67181437-2fa0-4f50-997c-3eb8cfe8fa35",
+    "identifier": [
+     {
+      "system": "urn:phila:chw",
+      "value": "CHW-0421"
+     }
+    ],
+    "name": [
+     {
+      "text": "Thandi Synthetic"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Practitioner/67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:f2646f29-5506-4428-89c2-796656575699",
+   "resource": {
+    "resourceType": "Organization",
+    "id": "f2646f29-5506-4428-89c2-796656575699",
+    "identifier": [
+     {
+      "system": "urn:phila:facility",
+      "value": "SANDBOX-CLINIC-A"
+     }
+    ],
+    "name": "SANDBOX-CLINIC-A"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Organization/f2646f29-5506-4428-89c2-796656575699"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:fc893522-6ee5-4dd4-acd0-3035f49543f5",
+   "resource": {
+    "resourceType": "Organization",
+    "id": "fc893522-6ee5-4dd4-acd0-3035f49543f5",
+    "name": "Made-up District Hospital",
+    "identifier": [
+     {
+      "system": "urn:phila:referral-destination",
+      "value": "SANDBOX-HOSPITAL"
+     }
+    ],
+    "telecom": [
+     {
+      "system": "phone",
+      "value": "+263 9 000 0000"
+     }
+    ],
+    "address": [
+     {
+      "text": "Made-up District"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Organization/fc893522-6ee5-4dd4-acd0-3035f49543f5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ba9ff396-b158-47b4-99b3-602d70bcdc19",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "ba9ff396-b158-47b4-99b3-602d70bcdc19",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB",
+     "display": "ambulatory"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "episodeOfCare": [
+     {
+      "reference": "urn:uuid:c75a1ec8-0357-4c88-8e9d-89dbd4408191"
+     },
+     {
+      "reference": "urn:uuid:9e937053-9fb3-4f50-ad30-629ce0227525"
+     },
+     {
+      "reference": "urn:uuid:b0a5e48c-2f06-43b2-8757-c39be25e219d"
+     }
+    ],
+    "period": {
+     "start": "2026-11-01T08:30:00.000Z"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+      }
+     }
+    ],
+    "serviceProvider": {
+     "reference": "urn:uuid:f2646f29-5506-4428-89c2-796656575699"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/ba9ff396-b158-47b4-99b3-602d70bcdc19"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:716eac1e-bd9c-4ac4-855b-32b55dffc799",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "716eac1e-bd9c-4ac4-855b-32b55dffc799",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8310-5",
+       "display": "Body temperature"
+      }
+     ],
+     "text": "Body temperature"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:ba9ff396-b158-47b4-99b3-602d70bcdc19"
+    },
+    "effectiveDateTime": "2026-11-01T08:30:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+     }
+    ],
+    "valueQuantity": {
+     "value": 38.6,
+     "unit": "°C",
+     "system": "http://unitsofmeasure.org",
+     "code": "Cel"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/716eac1e-bd9c-4ac4-855b-32b55dffc799"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:3889bd48-683e-4d92-87a3-83170529b0a5",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "3889bd48-683e-4d92-87a3-83170529b0a5",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "85354-9",
+       "display": "Blood pressure panel with all children optional"
+      }
+     ],
+     "text": "Blood pressure panel"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:ba9ff396-b158-47b4-99b3-602d70bcdc19"
+    },
+    "effectiveDateTime": "2026-11-01T08:30:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+     }
+    ],
+    "component": [
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8480-6",
+         "display": "Systolic blood pressure"
+        }
+       ]
+      },
+      "valueQuantity": {
+       "value": 162,
+       "unit": "mmHg",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8462-4",
+         "display": "Diastolic blood pressure"
+        }
+       ]
+      },
+      "valueQuantity": {
+       "value": 104,
+       "unit": "mmHg",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/3889bd48-683e-4d92-87a3-83170529b0a5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:630d97dc-dd2b-44fc-8b23-196fe5aa35e9",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "630d97dc-dd2b-44fc-8b23-196fe5aa35e9",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "14743-9",
+       "display": "Glucose [Moles/volume] in Capillary blood by Glucometer"
+      }
+     ],
+     "text": "Glucose [Moles/volume] in Capillary blood by Glucometer"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:ba9ff396-b158-47b4-99b3-602d70bcdc19"
+    },
+    "effectiveDateTime": "2026-11-01T08:30:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+     }
+    ],
+    "valueQuantity": {
+     "value": 12.4,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/630d97dc-dd2b-44fc-8b23-196fe5aa35e9"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:edf98264-c789-4f46-801a-5c5bcf0f166d",
+   "resource": {
+    "resourceType": "RiskAssessment",
+    "id": "edf98264-c789-4f46-801a-5c5bcf0f166d",
+    "status": "final",
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:ba9ff396-b158-47b4-99b3-602d70bcdc19"
+    },
+    "method": {
+     "text": "Phila WHO-adapted rule engine"
+    },
+    "occurrenceDateTime": "2026-11-01T08:30:00.000Z",
+    "prediction": [
+     {
+      "outcome": {
+       "text": "RED"
+      },
+      "qualitativeRisk": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/risk-probability",
+         "code": "high"
+        }
+       ]
+      }
+     }
+    ],
+    "note": [
+     {
+      "text": "Hypertensive crisis: BP 162/104 mmHg; Fever reported (temperature 38.6 °C)"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "RiskAssessment/edf98264-c789-4f46-801a-5c5bcf0f166d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:2caaa6e1-cca7-42c8-8594-f4582234b12d",
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "2caaa6e1-cca7-42c8-8594-f4582234b12d",
+    "status": "completed",
+    "intent": "order",
+    "code": {
+     "text": "Referral for clinical assessment"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:ba9ff396-b158-47b4-99b3-602d70bcdc19"
+    },
+    "priority": "stat",
+    "authoredOn": "2026-11-01T08:30:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:fc893522-6ee5-4dd4-acd0-3035f49543f5"
+     }
+    ],
+    "note": [
+     {
+      "text": "RED: refer immediately to the nearest hospital. — Referral outcome: arrived (2026-11-02)"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "ServiceRequest/2caaa6e1-cca7-42c8-8594-f4582234b12d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:a6bbfe39-b2d6-49d0-9faa-429e9797d681",
+   "resource": {
+    "resourceType": "Consent",
+    "id": "a6bbfe39-b2d6-49d0-9faa-429e9797d681",
+    "status": "active",
+    "scope": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+       "code": "patient-privacy"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://loinc.org",
+        "code": "59284-0"
+       }
+      ]
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "policy": [
+     {
+      "uri": "urn:phila:popia"
+     }
+    ],
+    "provision": {
+     "data": [
+      {
+       "meaning": "dependents",
+       "reference": {
+        "reference": "urn:uuid:ba9ff396-b158-47b4-99b3-602d70bcdc19"
+       }
+      }
+     ]
+    },
+    "dateTime": "2026-11-01T08:29:00.000Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Consent/a6bbfe39-b2d6-49d0-9faa-429e9797d681"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:0c775fec-e53c-433e-aacc-7a736f4be2f5",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "0c775fec-e53c-433e-aacc-7a736f4be2f5",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "20447-9",
+       "display": "HIV 1 RNA [#/volume] (viral load)"
+      }
+     ],
+     "text": "HIV 1 RNA [#/volume] (viral load)"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:ba9ff396-b158-47b4-99b3-602d70bcdc19"
+    },
+    "effectiveDateTime": "2026-10-01",
+    "performer": [
+     {
+      "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+     }
+    ],
+    "valueQuantity": {
+     "value": 40,
+     "unit": "copies/mL",
+     "system": "http://unitsofmeasure.org",
+     "code": "{copies}/mL"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/0c775fec-e53c-433e-aacc-7a736f4be2f5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:e31eb76d-60d6-44c0-8b17-efbc3596617d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "e31eb76d-60d6-44c0-8b17-efbc3596617d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "718-7",
+       "display": "Hemoglobin [Mass/volume] in Blood"
+      }
+     ],
+     "text": "Hemoglobin [Mass/volume] in Blood"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:ba9ff396-b158-47b4-99b3-602d70bcdc19"
+    },
+    "effectiveDateTime": "2026-11-01T08:30:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+     }
+    ],
+    "valueQuantity": {
+     "value": 10.8,
+     "unit": "g/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "g/dL"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/e31eb76d-60d6-44c0-8b17-efbc3596617d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:0c1c3952-382c-42f4-ba70-8a012611f601",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "0c1c3952-382c-42f4-ba70-8a012611f601",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "survey"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "44261-6",
+       "display": "Patient Health Questionnaire 9 item (PHQ-9) total score"
+      }
+     ],
+     "text": "Patient Health Questionnaire 9 item (PHQ-9) total score"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:ba9ff396-b158-47b4-99b3-602d70bcdc19"
+    },
+    "effectiveDateTime": "2026-11-01T08:30:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+     }
+    ],
+    "valueQuantity": {
+     "value": 11,
+     "unit": "{score}",
+     "system": "http://unitsofmeasure.org",
+     "code": "{score}"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/0c1c3952-382c-42f4-ba70-8a012611f601"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:131c4457-bf1b-4a88-8c4d-bea062d8bc4d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "131c4457-bf1b-4a88-8c4d-bea062d8bc4d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "survey"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "55758-7",
+       "display": "Patient Health Questionnaire 2 item (PHQ-2) total score"
+      }
+     ],
+     "text": "Patient Health Questionnaire 2 item (PHQ-2) total score"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:ba9ff396-b158-47b4-99b3-602d70bcdc19"
+    },
+    "effectiveDateTime": "2026-11-01T08:30:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+     }
+    ],
+    "valueQuantity": {
+     "value": 3,
+     "unit": "{score}",
+     "system": "http://unitsofmeasure.org",
+     "code": "{score}"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/131c4457-bf1b-4a88-8c4d-bea062d8bc4d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:c75a1ec8-0357-4c88-8e9d-89dbd4408191",
+   "resource": {
+    "resourceType": "EpisodeOfCare",
+    "id": "c75a1ec8-0357-4c88-8e9d-89dbd4408191",
+    "status": "active",
+    "type": [
+     {
+      "text": "HIV care & ART"
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:programme",
+      "value": "hiv"
+     }
+    ],
+    "period": {
+     "start": "2026-11-01T08:30:00.000Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "EpisodeOfCare/c75a1ec8-0357-4c88-8e9d-89dbd4408191"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:9e937053-9fb3-4f50-ad30-629ce0227525",
+   "resource": {
+    "resourceType": "EpisodeOfCare",
+    "id": "9e937053-9fb3-4f50-ad30-629ce0227525",
+    "status": "active",
+    "type": [
+     {
+      "text": "Antenatal care"
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:programme",
+      "value": "anc"
+     }
+    ],
+    "period": {
+     "start": "2026-11-01T08:30:00.000Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "EpisodeOfCare/9e937053-9fb3-4f50-ad30-629ce0227525"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:b0a5e48c-2f06-43b2-8757-c39be25e219d",
+   "resource": {
+    "resourceType": "EpisodeOfCare",
+    "id": "b0a5e48c-2f06-43b2-8757-c39be25e219d",
+    "status": "active",
+    "type": [
+     {
+      "text": "Mental health"
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:programme",
+      "value": "mh"
+     }
+    ],
+    "period": {
+     "start": "2026-11-01T08:30:00.000Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "EpisodeOfCare/b0a5e48c-2f06-43b2-8757-c39be25e219d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:854e98e3-117c-42b8-93d6-ef74d3ae4c7d",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "854e98e3-117c-42b8-93d6-ef74d3ae4c7d",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB",
+     "display": "ambulatory"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "episodeOfCare": [
+     {
+      "reference": "urn:uuid:8cbd5371-b9b4-4ec0-bba4-1454403a0295"
+     }
+    ],
+    "period": {
+     "start": "2026-11-20T09:00:00.000Z"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+      }
+     }
+    ],
+    "serviceProvider": {
+     "reference": "urn:uuid:f2646f29-5506-4428-89c2-796656575699"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/854e98e3-117c-42b8-93d6-ef74d3ae4c7d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:35fdb0ef-8c3d-47c0-a037-c3ee9d1d904d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "35fdb0ef-8c3d-47c0-a037-c3ee9d1d904d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "85354-9",
+       "display": "Blood pressure panel with all children optional"
+      }
+     ],
+     "text": "Blood pressure panel"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:854e98e3-117c-42b8-93d6-ef74d3ae4c7d"
+    },
+    "effectiveDateTime": "2026-11-20T09:00:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+     }
+    ],
+    "component": [
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8480-6",
+         "display": "Systolic blood pressure"
+        }
+       ]
+      },
+      "valueQuantity": {
+       "value": 138,
+       "unit": "mmHg",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8462-4",
+         "display": "Diastolic blood pressure"
+        }
+       ]
+      },
+      "valueQuantity": {
+       "value": 88,
+       "unit": "mmHg",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/35fdb0ef-8c3d-47c0-a037-c3ee9d1d904d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:51184227-398b-4f38-bcf9-a4a275ab93f5",
+   "resource": {
+    "resourceType": "RiskAssessment",
+    "id": "51184227-398b-4f38-bcf9-a4a275ab93f5",
+    "status": "final",
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:854e98e3-117c-42b8-93d6-ef74d3ae4c7d"
+    },
+    "method": {
+     "text": "Phila WHO-adapted rule engine"
+    },
+    "occurrenceDateTime": "2026-11-20T09:00:00.000Z",
+    "prediction": [
+     {
+      "outcome": {
+       "text": "YELLOW"
+      },
+      "qualitativeRisk": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/risk-probability",
+         "code": "moderate"
+        }
+       ]
+      }
+     }
+    ],
+    "note": [
+     {
+      "text": "Raised blood pressure"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "RiskAssessment/51184227-398b-4f38-bcf9-a4a275ab93f5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:4a5aa518-c3c0-4994-89e6-db8b5966d0ad",
+   "resource": {
+    "resourceType": "Consent",
+    "id": "4a5aa518-c3c0-4994-89e6-db8b5966d0ad",
+    "status": "active",
+    "scope": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+       "code": "patient-privacy"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://loinc.org",
+        "code": "59284-0"
+       }
+      ]
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "policy": [
+     {
+      "uri": "urn:phila:popia"
+     }
+    ],
+    "provision": {
+     "data": [
+      {
+       "meaning": "dependents",
+       "reference": {
+        "reference": "urn:uuid:854e98e3-117c-42b8-93d6-ef74d3ae4c7d"
+       }
+      }
+     ]
+    },
+    "dateTime": "2026-11-20T09:00:00.000Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Consent/4a5aa518-c3c0-4994-89e6-db8b5966d0ad"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:306b67b8-e501-4392-b699-e767738f55bd",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "306b67b8-e501-4392-b699-e767738f55bd",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4",
+       "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+      }
+     ],
+     "text": "Hemoglobin A1c/Hemoglobin.total in Blood"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:854e98e3-117c-42b8-93d6-ef74d3ae4c7d"
+    },
+    "effectiveDateTime": "2026-11-20T09:00:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+     }
+    ],
+    "valueQuantity": {
+     "value": 7.9,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/306b67b8-e501-4392-b699-e767738f55bd"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:250fbb79-fab7-4b78-96c0-3934b033dd75",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "250fbb79-fab7-4b78-96c0-3934b033dd75",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "14743-9",
+       "display": "Glucose [Moles/volume] in Capillary blood by Glucometer"
+      }
+     ],
+     "text": "Glucose [Moles/volume] in Capillary blood by Glucometer"
+    },
+    "subject": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:854e98e3-117c-42b8-93d6-ef74d3ae4c7d"
+    },
+    "effectiveDateTime": "2026-11-15",
+    "performer": [
+     {
+      "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+     }
+    ],
+    "valueQuantity": {
+     "value": 9.1,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/250fbb79-fab7-4b78-96c0-3934b033dd75"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:8cbd5371-b9b4-4ec0-bba4-1454403a0295",
+   "resource": {
+    "resourceType": "EpisodeOfCare",
+    "id": "8cbd5371-b9b4-4ec0-bba4-1454403a0295",
+    "status": "active",
+    "type": [
+     {
+      "text": "Diabetes"
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:8c78010c-8719-40c2-b6cc-fe03915c36c5"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:programme",
+      "value": "dm"
+     }
+    ],
+    "period": {
+     "start": "2026-11-20T09:00:00.000Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "EpisodeOfCare/8cbd5371-b9b4-4ec0-bba4-1454403a0295"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:b51e2821-893c-4bd8-8cff-edc4d802f4a5",
+   "resource": {
+    "resourceType": "Patient",
+    "id": "b51e2821-893c-4bd8-8cff-edc4d802f4a5",
+    "identifier": [
+     {
+      "system": "urn:phila:health-id",
+      "value": "PHL-3HNP-W8ZK-X"
+     }
+    ],
+    "name": [
+     {
+      "text": "Tendai Synthetic"
+     }
+    ],
+    "gender": "male",
+    "birthDate": "2025-05-10",
+    "address": [
+     {
+      "text": "Ward 9, Made-up District"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/b51e2821-893c-4bd8-8cff-edc4d802f4a5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:681815ca-d9b4-49bc-af39-6e11211abd49",
+   "resource": {
+    "resourceType": "Practitioner",
+    "id": "681815ca-d9b4-49bc-af39-6e11211abd49",
+    "identifier": [
+     {
+      "system": "urn:phila:chw",
+      "value": "CHW-0422"
+     }
+    ],
+    "name": [
+     {
+      "text": "Farai Synthetic"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Practitioner/681815ca-d9b4-49bc-af39-6e11211abd49"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:33056d44-80be-454c-ae72-197753179265",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "33056d44-80be-454c-ae72-197753179265",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB",
+     "display": "ambulatory"
+    },
+    "subject": {
+     "reference": "urn:uuid:b51e2821-893c-4bd8-8cff-edc4d802f4a5"
+    },
+    "episodeOfCare": [
+     {
+      "reference": "urn:uuid:06a923a1-2449-47f0-8d77-fce253585321"
+     }
+    ],
+    "period": {
+     "start": "2026-11-05T10:00:00.000Z"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "urn:uuid:681815ca-d9b4-49bc-af39-6e11211abd49"
+      }
+     }
+    ],
+    "serviceProvider": {
+     "reference": "urn:uuid:f2646f29-5506-4428-89c2-796656575699"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/33056d44-80be-454c-ae72-197753179265"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:9f3118c4-01a1-4864-af30-f7d7a8e6bc55",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "9f3118c4-01a1-4864-af30-f7d7a8e6bc55",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8310-5",
+       "display": "Body temperature"
+      }
+     ],
+     "text": "Body temperature"
+    },
+    "subject": {
+     "reference": "urn:uuid:b51e2821-893c-4bd8-8cff-edc4d802f4a5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:33056d44-80be-454c-ae72-197753179265"
+    },
+    "effectiveDateTime": "2026-11-05T10:00:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:681815ca-d9b4-49bc-af39-6e11211abd49"
+     }
+    ],
+    "valueQuantity": {
+     "value": 37.2,
+     "unit": "°C",
+     "system": "http://unitsofmeasure.org",
+     "code": "Cel"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/9f3118c4-01a1-4864-af30-f7d7a8e6bc55"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:f27bfb22-4fa1-4caa-a682-db55b2f788d5",
+   "resource": {
+    "resourceType": "RiskAssessment",
+    "id": "f27bfb22-4fa1-4caa-a682-db55b2f788d5",
+    "status": "final",
+    "subject": {
+     "reference": "urn:uuid:b51e2821-893c-4bd8-8cff-edc4d802f4a5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:33056d44-80be-454c-ae72-197753179265"
+    },
+    "method": {
+     "text": "Phila WHO-adapted rule engine"
+    },
+    "occurrenceDateTime": "2026-11-05T10:00:00.000Z",
+    "prediction": [
+     {
+      "outcome": {
+       "text": "GREEN"
+      },
+      "qualitativeRisk": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/risk-probability",
+         "code": "low"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "RiskAssessment/f27bfb22-4fa1-4caa-a682-db55b2f788d5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:172a63c7-92c1-4b70-a65c-ef38289a8e75",
+   "resource": {
+    "resourceType": "Consent",
+    "id": "172a63c7-92c1-4b70-a65c-ef38289a8e75",
+    "status": "active",
+    "scope": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+       "code": "patient-privacy"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://loinc.org",
+        "code": "59284-0"
+       }
+      ]
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:b51e2821-893c-4bd8-8cff-edc4d802f4a5"
+    },
+    "policy": [
+     {
+      "uri": "urn:phila:popia"
+     }
+    ],
+    "provision": {
+     "data": [
+      {
+       "meaning": "dependents",
+       "reference": {
+        "reference": "urn:uuid:33056d44-80be-454c-ae72-197753179265"
+       }
+      }
+     ]
+    },
+    "dateTime": "2026-11-05T10:00:00.000Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Consent/172a63c7-92c1-4b70-a65c-ef38289a8e75"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:760ae65e-f00b-49f8-a8e2-508d8de31b81",
+   "resource": {
+    "resourceType": "Immunization",
+    "id": "760ae65e-f00b-49f8-a8e2-508d8de31b81",
+    "status": "completed",
+    "vaccineCode": {
+     "text": "Pentavalent 2"
+    },
+    "patient": {
+     "reference": "urn:uuid:b51e2821-893c-4bd8-8cff-edc4d802f4a5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:33056d44-80be-454c-ae72-197753179265"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:vaccine-code",
+      "value": "penta2"
+     }
+    ],
+    "occurrenceDateTime": "2026-11-05T10:00:00.000Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Immunization/760ae65e-f00b-49f8-a8e2-508d8de31b81"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aba3175f-4a6b-4ca8-9177-9ca8995bd7ad",
+   "resource": {
+    "resourceType": "Immunization",
+    "id": "aba3175f-4a6b-4ca8-9177-9ca8995bd7ad",
+    "status": "completed",
+    "vaccineCode": {
+     "text": "OPV 2"
+    },
+    "patient": {
+     "reference": "urn:uuid:b51e2821-893c-4bd8-8cff-edc4d802f4a5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:33056d44-80be-454c-ae72-197753179265"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:vaccine-code",
+      "value": "opv2"
+     }
+    ],
+    "occurrenceDateTime": "2026-11-05T10:00:00.000Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Immunization/aba3175f-4a6b-4ca8-9177-9ca8995bd7ad"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:93beaac1-c5ff-4700-951a-b9aaf316dcc5",
+   "resource": {
+    "resourceType": "Immunization",
+    "id": "93beaac1-c5ff-4700-951a-b9aaf316dcc5",
+    "status": "completed",
+    "vaccineCode": {
+     "text": "Pneumococcal 2"
+    },
+    "patient": {
+     "reference": "urn:uuid:b51e2821-893c-4bd8-8cff-edc4d802f4a5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:33056d44-80be-454c-ae72-197753179265"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:vaccine-code",
+      "value": "pcv2"
+     }
+    ],
+    "occurrenceDateTime": "2026-11-05T10:00:00.000Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Immunization/93beaac1-c5ff-4700-951a-b9aaf316dcc5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:367bdf66-8548-4ace-819f-2789c89b0fd5",
+   "resource": {
+    "resourceType": "Immunization",
+    "id": "367bdf66-8548-4ace-819f-2789c89b0fd5",
+    "status": "completed",
+    "vaccineCode": {
+     "text": "Rotavirus 2"
+    },
+    "patient": {
+     "reference": "urn:uuid:b51e2821-893c-4bd8-8cff-edc4d802f4a5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:33056d44-80be-454c-ae72-197753179265"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:vaccine-code",
+      "value": "rota2"
+     }
+    ],
+    "occurrenceDateTime": "2026-11-05T10:00:00.000Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Immunization/367bdf66-8548-4ace-819f-2789c89b0fd5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:9c681b67-9808-4938-b169-6aee7ac17575",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "9c681b67-9808-4938-b169-6aee7ac17575",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "urn:phila:observation",
+       "code": "muac",
+       "display": "Mid-upper arm circumference"
+      }
+     ],
+     "text": "Mid-upper arm circumference"
+    },
+    "subject": {
+     "reference": "urn:uuid:b51e2821-893c-4bd8-8cff-edc4d802f4a5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:33056d44-80be-454c-ae72-197753179265"
+    },
+    "effectiveDateTime": "2026-11-05T10:00:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:681815ca-d9b4-49bc-af39-6e11211abd49"
+     }
+    ],
+    "valueQuantity": {
+     "value": 13.6,
+     "unit": "cm",
+     "system": "http://unitsofmeasure.org",
+     "code": "cm"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/9c681b67-9808-4938-b169-6aee7ac17575"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:06a923a1-2449-47f0-8d77-fce253585321",
+   "resource": {
+    "resourceType": "EpisodeOfCare",
+    "id": "06a923a1-2449-47f0-8d77-fce253585321",
+    "status": "active",
+    "type": [
+     {
+      "text": "Child immunisation"
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:b51e2821-893c-4bd8-8cff-edc4d802f4a5"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:programme",
+      "value": "epi"
+     }
+    ],
+    "period": {
+     "start": "2026-11-05T10:00:00.000Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "EpisodeOfCare/06a923a1-2449-47f0-8d77-fce253585321"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:d3561c2d-4151-4b50-a484-82aa467431f1",
+   "resource": {
+    "resourceType": "Patient",
+    "id": "d3561c2d-4151-4b50-a484-82aa467431f1",
+    "gender": "female"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/d3561c2d-4151-4b50-a484-82aa467431f1"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:de54c771-2da5-4428-82f8-8b567d666e49",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "de54c771-2da5-4428-82f8-8b567d666e49",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB",
+     "display": "ambulatory"
+    },
+    "subject": {
+     "reference": "urn:uuid:d3561c2d-4151-4b50-a484-82aa467431f1"
+    },
+    "period": {
+     "start": "2026-11-06T11:00:00.000Z"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+      }
+     }
+    ],
+    "serviceProvider": {
+     "reference": "urn:uuid:f2646f29-5506-4428-89c2-796656575699"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/de54c771-2da5-4428-82f8-8b567d666e49"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:d04b2809-c8da-47b0-b54c-85266d8869d1",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "d04b2809-c8da-47b0-b54c-85266d8869d1",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8310-5",
+       "display": "Body temperature"
+      }
+     ],
+     "text": "Body temperature"
+    },
+    "subject": {
+     "reference": "urn:uuid:d3561c2d-4151-4b50-a484-82aa467431f1"
+    },
+    "encounter": {
+     "reference": "urn:uuid:de54c771-2da5-4428-82f8-8b567d666e49"
+    },
+    "effectiveDateTime": "2026-11-06T11:00:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:67181437-2fa0-4f50-997c-3eb8cfe8fa35"
+     }
+    ],
+    "valueQuantity": {
+     "value": 39.1,
+     "unit": "°C",
+     "system": "http://unitsofmeasure.org",
+     "code": "Cel"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/d04b2809-c8da-47b0-b54c-85266d8869d1"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:91e24115-3bd1-4580-85c0-856484d9b4e5",
+   "resource": {
+    "resourceType": "RiskAssessment",
+    "id": "91e24115-3bd1-4580-85c0-856484d9b4e5",
+    "status": "final",
+    "subject": {
+     "reference": "urn:uuid:d3561c2d-4151-4b50-a484-82aa467431f1"
+    },
+    "encounter": {
+     "reference": "urn:uuid:de54c771-2da5-4428-82f8-8b567d666e49"
+    },
+    "method": {
+     "text": "Phila WHO-adapted rule engine"
+    },
+    "occurrenceDateTime": "2026-11-06T11:00:00.000Z",
+    "prediction": [
+     {
+      "outcome": {
+       "text": "RED"
+      },
+      "qualitativeRisk": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/risk-probability",
+         "code": "high"
+        }
+       ]
+      }
+     }
+    ],
+    "note": [
+     {
+      "text": "High fever"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "RiskAssessment/91e24115-3bd1-4580-85c0-856484d9b4e5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:a1fc1940-2d7c-4666-9d18-d8778ac2c215",
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "a1fc1940-2d7c-4666-9d18-d8778ac2c215",
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "text": "Referral for clinical assessment"
+    },
+    "subject": {
+     "reference": "urn:uuid:d3561c2d-4151-4b50-a484-82aa467431f1"
+    },
+    "encounter": {
+     "reference": "urn:uuid:de54c771-2da5-4428-82f8-8b567d666e49"
+    },
+    "priority": "stat",
+    "authoredOn": "2026-11-06T11:00:00.000Z",
+    "note": [
+     {
+      "text": "RED: refer immediately."
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "ServiceRequest/a1fc1940-2d7c-4666-9d18-d8778ac2c215"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:f454da56-0333-4c9c-8192-40d5465a5cf1",
+   "resource": {
+    "resourceType": "Consent",
+    "id": "f454da56-0333-4c9c-8192-40d5465a5cf1",
+    "status": "rejected",
+    "scope": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+       "code": "patient-privacy"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://loinc.org",
+        "code": "59284-0"
+       }
+      ]
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:d3561c2d-4151-4b50-a484-82aa467431f1"
+    },
+    "policy": [
+     {
+      "uri": "urn:phila:popia"
+     }
+    ],
+    "provision": {
+     "data": [
+      {
+       "meaning": "dependents",
+       "reference": {
+        "reference": "urn:uuid:de54c771-2da5-4428-82f8-8b567d666e49"
+       }
+      }
+     ]
+    },
+    "dateTime": "2026-11-06T11:00:00.000Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Consent/f454da56-0333-4c9c-8192-40d5465a5cf1"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:1f2daa67-6b10-4094-a213-9e06500b90ed",
+   "resource": {
+    "resourceType": "Patient",
+    "id": "1f2daa67-6b10-4094-a213-9e06500b90ed",
+    "identifier": [
+     {
+      "system": "urn:phila:health-id",
+      "value": "PHL-5BQT-2MWD-C"
+     }
+    ],
+    "name": [
+     {
+      "text": "Sipho Synthetic"
+     }
+    ],
+    "gender": "male",
+    "address": [
+     {
+      "text": "Made-up Village"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/1f2daa67-6b10-4094-a213-9e06500b90ed"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:6918175d-1c15-4740-a1a4-4c2266a979a1",
+   "resource": {
+    "resourceType": "Practitioner",
+    "id": "6918175d-1c15-4740-a1a4-4c2266a979a1",
+    "identifier": [
+     {
+      "system": "urn:phila:chw",
+      "value": "CHW-0423"
+     }
+    ],
+    "name": [
+     {
+      "text": "Rudo Synthetic"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Practitioner/6918175d-1c15-4740-a1a4-4c2266a979a1"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:5fe2c40f-1ed7-4cf8-b09c-b9943fa2287d",
+   "resource": {
+    "resourceType": "Organization",
+    "id": "5fe2c40f-1ed7-4cf8-b09c-b9943fa2287d",
+    "name": "Made-up Clinic B",
+    "identifier": [
+     {
+      "system": "urn:phila:referral-destination",
+      "value": "SANDBOX-CLINIC-B"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Organization/5fe2c40f-1ed7-4cf8-b09c-b9943fa2287d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:94c7f60a-0b6f-4014-b1b3-607957aebf89",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "94c7f60a-0b6f-4014-b1b3-607957aebf89",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB",
+     "display": "ambulatory"
+    },
+    "subject": {
+     "reference": "urn:uuid:1f2daa67-6b10-4094-a213-9e06500b90ed"
+    },
+    "episodeOfCare": [
+     {
+      "reference": "urn:uuid:a8e1022b-4c2a-49e0-9f90-d0ee1f266f0d"
+     }
+    ],
+    "period": {
+     "start": "2026-11-07T12:00:00.000Z"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "urn:uuid:6918175d-1c15-4740-a1a4-4c2266a979a1"
+      }
+     }
+    ],
+    "serviceProvider": {
+     "reference": "urn:uuid:f2646f29-5506-4428-89c2-796656575699"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/94c7f60a-0b6f-4014-b1b3-607957aebf89"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:20002cc0-5904-4cde-96e0-96571cf5047d",
+   "resource": {
+    "resourceType": "RiskAssessment",
+    "id": "20002cc0-5904-4cde-96e0-96571cf5047d",
+    "status": "final",
+    "subject": {
+     "reference": "urn:uuid:1f2daa67-6b10-4094-a213-9e06500b90ed"
+    },
+    "encounter": {
+     "reference": "urn:uuid:94c7f60a-0b6f-4014-b1b3-607957aebf89"
+    },
+    "method": {
+     "text": "Phila WHO-adapted rule engine"
+    },
+    "occurrenceDateTime": "2026-11-07T12:00:00.000Z",
+    "prediction": [
+     {
+      "outcome": {
+       "text": "YELLOW"
+      },
+      "qualitativeRisk": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/risk-probability",
+         "code": "moderate"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "RiskAssessment/20002cc0-5904-4cde-96e0-96571cf5047d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:7934f72d-7083-4f10-9d81-daccda0449b5",
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "7934f72d-7083-4f10-9d81-daccda0449b5",
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "text": "Referral for clinical assessment"
+    },
+    "subject": {
+     "reference": "urn:uuid:1f2daa67-6b10-4094-a213-9e06500b90ed"
+    },
+    "encounter": {
+     "reference": "urn:uuid:94c7f60a-0b6f-4014-b1b3-607957aebf89"
+    },
+    "priority": "urgent",
+    "authoredOn": "2026-11-07T12:00:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:5fe2c40f-1ed7-4cf8-b09c-b9943fa2287d"
+     }
+    ],
+    "note": [
+     {
+      "text": "Start TB treatment follow-up."
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "ServiceRequest/7934f72d-7083-4f10-9d81-daccda0449b5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:a8e1022b-4c2a-49e0-9f90-d0ee1f266f0d",
+   "resource": {
+    "resourceType": "EpisodeOfCare",
+    "id": "a8e1022b-4c2a-49e0-9f90-d0ee1f266f0d",
+    "status": "active",
+    "type": [
+     {
+      "text": "TB care & treatment"
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:1f2daa67-6b10-4094-a213-9e06500b90ed"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:programme",
+      "value": "tb"
+     }
+    ],
+    "period": {
+     "start": "2026-11-07T12:00:00.000Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "EpisodeOfCare/a8e1022b-4c2a-49e0-9f90-d0ee1f266f0d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:79c8536d-2045-46d0-9d35-fb1013a884d5",
+   "resource": {
+    "resourceType": "Patient",
+    "id": "79c8536d-2045-46d0-9d35-fb1013a884d5",
+    "identifier": [
+     {
+      "system": "urn:phila:health-id",
+      "value": "PHL-9RFX-6KJN-K"
+     }
+    ],
+    "name": [
+     {
+      "text": "Chipo Synthetic"
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1985-07-21",
+    "address": [
+     {
+      "text": "Ward 2, Made-up District"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/79c8536d-2045-46d0-9d35-fb1013a884d5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:061fc49b-53c6-4290-a53f-24046fef79e5",
+   "resource": {
+    "resourceType": "Practitioner",
+    "id": "061fc49b-53c6-4290-a53f-24046fef79e5",
+    "identifier": [
+     {
+      "system": "urn:phila:chw",
+      "value": "CHW-0510"
+     }
+    ],
+    "name": [
+     {
+      "text": "Blessing Synthetic"
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Practitioner/061fc49b-53c6-4290-a53f-24046fef79e5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ef646a70-ea53-4724-90bd-f9cb484f08d5",
+   "resource": {
+    "resourceType": "Organization",
+    "id": "ef646a70-ea53-4724-90bd-f9cb484f08d5",
+    "identifier": [
+     {
+      "system": "urn:phila:facility",
+      "value": "SANDBOX-CLINIC-B"
+     }
+    ],
+    "name": "SANDBOX-CLINIC-B"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Organization/ef646a70-ea53-4724-90bd-f9cb484f08d5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:e0c30737-306a-4310-8f41-fed033ad4015",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "e0c30737-306a-4310-8f41-fed033ad4015",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB",
+     "display": "ambulatory"
+    },
+    "subject": {
+     "reference": "urn:uuid:79c8536d-2045-46d0-9d35-fb1013a884d5"
+    },
+    "episodeOfCare": [
+     {
+      "reference": "urn:uuid:ec9413ec-1e36-4862-b7b8-e6938cbd4d85"
+     },
+     {
+      "reference": "urn:uuid:acd1d7b8-cbc5-4218-a923-25cb0cba41b5"
+     }
+    ],
+    "period": {
+     "start": "2026-11-08T08:15:00.000Z"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "urn:uuid:061fc49b-53c6-4290-a53f-24046fef79e5"
+      }
+     }
+    ],
+    "serviceProvider": {
+     "reference": "urn:uuid:ef646a70-ea53-4724-90bd-f9cb484f08d5"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/e0c30737-306a-4310-8f41-fed033ad4015"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:c0e3c44f-d440-4b08-b703-fa98414efe4d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "c0e3c44f-d440-4b08-b703-fa98414efe4d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8310-5",
+       "display": "Body temperature"
+      }
+     ],
+     "text": "Body temperature"
+    },
+    "subject": {
+     "reference": "urn:uuid:79c8536d-2045-46d0-9d35-fb1013a884d5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:e0c30737-306a-4310-8f41-fed033ad4015"
+    },
+    "effectiveDateTime": "2026-11-08T08:15:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:061fc49b-53c6-4290-a53f-24046fef79e5"
+     }
+    ],
+    "valueQuantity": {
+     "value": 36.8,
+     "unit": "°C",
+     "system": "http://unitsofmeasure.org",
+     "code": "Cel"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/c0e3c44f-d440-4b08-b703-fa98414efe4d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:355dbd39-7aa2-48e0-9bb4-434ebbac65b5",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "355dbd39-7aa2-48e0-9bb4-434ebbac65b5",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "14743-9",
+       "display": "Glucose [Moles/volume] in Capillary blood by Glucometer"
+      }
+     ],
+     "text": "Glucose [Moles/volume] in Capillary blood by Glucometer"
+    },
+    "subject": {
+     "reference": "urn:uuid:79c8536d-2045-46d0-9d35-fb1013a884d5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:e0c30737-306a-4310-8f41-fed033ad4015"
+    },
+    "effectiveDateTime": "2026-11-08T08:15:00.000Z",
+    "performer": [
+     {
+      "reference": "urn:uuid:061fc49b-53c6-4290-a53f-24046fef79e5"
+     }
+    ],
+    "valueQuantity": {
+     "value": 6.1,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/355dbd39-7aa2-48e0-9bb4-434ebbac65b5"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:dc3e5653-1353-4460-b617-e336cce3d40d",
+   "resource": {
+    "resourceType": "RiskAssessment",
+    "id": "dc3e5653-1353-4460-b617-e336cce3d40d",
+    "status": "final",
+    "subject": {
+     "reference": "urn:uuid:79c8536d-2045-46d0-9d35-fb1013a884d5"
+    },
+    "encounter": {
+     "reference": "urn:uuid:e0c30737-306a-4310-8f41-fed033ad4015"
+    },
+    "method": {
+     "text": "Phila WHO-adapted rule engine"
+    },
+    "occurrenceDateTime": "2026-11-08T08:15:00.000Z",
+    "prediction": [
+     {
+      "outcome": {
+       "text": "GREEN"
+      },
+      "qualitativeRisk": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/risk-probability",
+         "code": "low"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "RiskAssessment/dc3e5653-1353-4460-b617-e336cce3d40d"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:11d1941c-bd2c-411c-a896-47aff5e79935",
+   "resource": {
+    "resourceType": "Consent",
+    "id": "11d1941c-bd2c-411c-a896-47aff5e79935",
+    "status": "active",
+    "scope": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+       "code": "patient-privacy"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://loinc.org",
+        "code": "59284-0"
+       }
+      ]
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:79c8536d-2045-46d0-9d35-fb1013a884d5"
+    },
+    "policy": [
+     {
+      "uri": "urn:phila:popia"
+     }
+    ],
+    "provision": {
+     "data": [
+      {
+       "meaning": "dependents",
+       "reference": {
+        "reference": "urn:uuid:e0c30737-306a-4310-8f41-fed033ad4015"
+       }
+      }
+     ]
+    },
+    "dateTime": "2026-11-08T08:15:00.000Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Consent/11d1941c-bd2c-411c-a896-47aff5e79935"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ec9413ec-1e36-4862-b7b8-e6938cbd4d85",
+   "resource": {
+    "resourceType": "EpisodeOfCare",
+    "id": "ec9413ec-1e36-4862-b7b8-e6938cbd4d85",
+    "status": "active",
+    "type": [
+     {
+      "text": "Family planning"
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:79c8536d-2045-46d0-9d35-fb1013a884d5"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:programme",
+      "value": "fp"
+     }
+    ],
+    "period": {
+     "start": "2026-11-08T08:15:00.000Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "EpisodeOfCare/ec9413ec-1e36-4862-b7b8-e6938cbd4d85"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:acd1d7b8-cbc5-4218-a923-25cb0cba41b5",
+   "resource": {
+    "resourceType": "EpisodeOfCare",
+    "id": "acd1d7b8-cbc5-4218-a923-25cb0cba41b5",
+    "status": "finished",
+    "type": [
+     {
+      "text": "Hypertension"
+     }
+    ],
+    "patient": {
+     "reference": "urn:uuid:79c8536d-2045-46d0-9d35-fb1013a884d5"
+    },
+    "identifier": [
+     {
+      "system": "urn:phila:programme",
+      "value": "htn"
+     }
+    ],
+    "period": {
+     "start": "2026-11-08T08:15:00.000Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "EpisodeOfCare/acd1d7b8-cbc5-4218-a923-25cb0cba41b5"
+   }
+  }
+ ]
+}

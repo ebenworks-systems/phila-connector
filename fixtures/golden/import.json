@@ -1,0 +1,811 @@
+{
+ "now": 1795773600000,
+ "staff": {
+  "facilityId": "SANDBOX-CLINIC-A"
+ },
+ "parsed": {
+  "records": [
+   {
+    "n": 1,
+    "line": 0,
+    "label": "Nomvula Synthetic",
+    "enc": {
+     "answers": {
+      "temperature": 38.6,
+      "systolic_bp": 162,
+      "diastolic_bp": 104,
+      "glucose": 12.4
+     },
+     "id": "fhir_61d95ea8-a851-4ffa-83af-ef3bb42fabb5",
+     "patientId": "PHL-7K2M-9QXR-5",
+     "name": "Nomvula Synthetic",
+     "sex": "Female",
+     "dob": "1991-03-14",
+     "phone": "+263 77 000 0101",
+     "area": "Ward 4, Made-up District",
+     "capturedAt": "2026-11-01T08:30:00.000Z",
+     "chwId": "CHW-0421",
+     "chwName": "Thandi Synthetic",
+     "facilityId": "SANDBOX-CLINIC-A",
+     "riskLevel": "RED",
+     "flags": [
+      "Hypertensive crisis: BP 162/104 mmHg",
+      "Fever reported (temperature 38.6 °C)"
+     ],
+     "referral": true,
+     "referralUrgency": "immediate",
+     "referralTo": {
+      "name": "Made-up District Hospital",
+      "id": "SANDBOX-HOSPITAL",
+      "phone": "+263 9 000 0000",
+      "district": "Made-up District"
+     },
+     "referralOutcome": {
+      "status": "arrived",
+      "at": "2026-11-02"
+     },
+     "recommendation": "RED: refer immediately to the nearest hospital.",
+     "consent": {
+      "asked": true,
+      "given": true,
+      "at": "2026-11-01T08:29:00.000Z"
+     },
+     "programmes": {
+      "hiv": {
+       "lastVl": 40,
+       "lastVlDate": "2026-10-01"
+      },
+      "anc": {
+       "hb": 10.8
+      },
+      "mh": {
+       "phq9": 11,
+       "phq2": 3
+      }
+     }
+    },
+    "errors": [],
+    "warnings": [],
+    "notes": []
+   },
+   {
+    "n": 2,
+    "line": 0,
+    "label": "Nomvula Synthetic",
+    "enc": {
+     "answers": {
+      "systolic_bp": 138,
+      "diastolic_bp": 88
+     },
+     "id": "fhir_7d0a7213-74f0-4988-925c-7642bc696bcd",
+     "patientId": "PHL-7K2M-9QXR-5",
+     "name": "Nomvula Synthetic",
+     "sex": "Female",
+     "dob": "1991-03-14",
+     "phone": "+263 77 000 0101",
+     "area": "Ward 4, Made-up District",
+     "capturedAt": "2026-11-20T09:00:00.000Z",
+     "chwId": "CHW-0421",
+     "chwName": "Thandi Synthetic",
+     "facilityId": "SANDBOX-CLINIC-A",
+     "riskLevel": "YELLOW",
+     "flags": [
+      "Raised blood pressure"
+     ],
+     "consent": {
+      "asked": true,
+      "given": true,
+      "at": "2026-11-20T09:00:00.000Z"
+     },
+     "programmes": {
+      "dm": {
+       "hba1c": 7.9,
+       "lastGlucose": 9.1,
+       "lastGlucoseDate": "2026-11-15"
+      }
+     }
+    },
+    "errors": [],
+    "warnings": [],
+    "notes": []
+   },
+   {
+    "n": 3,
+    "line": 0,
+    "label": "Tendai Synthetic",
+    "enc": {
+     "answers": {
+      "temperature": 37.2
+     },
+     "id": "fhir_5b1f9854-367c-45a2-9c76-3b53b9efe5fd",
+     "patientId": "PHL-3HNP-W8ZK-X",
+     "name": "Tendai Synthetic",
+     "sex": "Male",
+     "dob": "2025-05-10",
+     "area": "Ward 9, Made-up District",
+     "capturedAt": "2026-11-05T10:00:00.000Z",
+     "chwId": "CHW-0422",
+     "chwName": "Farai Synthetic",
+     "facilityId": "SANDBOX-CLINIC-A",
+     "riskLevel": "GREEN",
+     "consent": {
+      "asked": true,
+      "given": true,
+      "at": "2026-11-05T10:00:00.000Z"
+     },
+     "programmes": {
+      "epi": {
+       "dosesToday": [
+        "penta2",
+        "opv2",
+        "pcv2",
+        "rota2"
+       ],
+       "muac": 13.6
+      }
+     }
+    },
+    "errors": [],
+    "warnings": [],
+    "notes": []
+   },
+   {
+    "n": 4,
+    "line": 0,
+    "label": "Record 4",
+    "enc": {
+     "answers": {
+      "temperature": 39.1
+     },
+     "id": "fhir_f52549d3-da83-437c-954e-c45e2fa27e25",
+     "sex": "Female",
+     "capturedAt": "2026-11-06T11:00:00.000Z",
+     "chwId": "CHW-0421",
+     "chwName": "Thandi Synthetic",
+     "facilityId": "SANDBOX-CLINIC-A",
+     "riskLevel": "RED",
+     "flags": [
+      "High fever"
+     ],
+     "referral": true,
+     "referralUrgency": "immediate",
+     "recommendation": "RED: refer immediately.",
+     "consent": {
+      "asked": true,
+      "given": false,
+      "at": "2026-11-06T11:00:00.000Z"
+     }
+    },
+    "errors": [],
+    "warnings": [],
+    "notes": []
+   },
+   {
+    "n": 5,
+    "line": 0,
+    "label": "Sipho Synthetic",
+    "enc": {
+     "answers": {},
+     "id": "fhir_4f9fed9f-aeba-480c-864a-ac5eb38e6dfd",
+     "patientId": "PHL-5BQT-2MWD-C",
+     "name": "Sipho Synthetic",
+     "sex": "Male",
+     "area": "Made-up Village",
+     "capturedAt": "2026-11-07T12:00:00.000Z",
+     "chwId": "CHW-0423",
+     "chwName": "Rudo Synthetic",
+     "facilityId": "SANDBOX-CLINIC-A",
+     "riskLevel": "YELLOW",
+     "referral": true,
+     "referralUrgency": "within 24h",
+     "referralTo": {
+      "name": "Made-up Clinic B",
+      "id": "SANDBOX-CLINIC-B"
+     },
+     "recommendation": "Start TB treatment follow-up.",
+     "programmes": {
+      "tb": {
+       "fhirEpisode": "active"
+      }
+     }
+    },
+    "errors": [],
+    "warnings": [],
+    "notes": []
+   },
+   {
+    "n": 6,
+    "line": 0,
+    "label": "Chipo Synthetic",
+    "enc": {
+     "answers": {
+      "temperature": 36.8,
+      "glucose": 6.1
+     },
+     "id": "fhir_27222138-ce61-4d16-a5a8-394bd8f923e5",
+     "patientId": "PHL-9RFX-6KJN-K",
+     "name": "Chipo Synthetic",
+     "sex": "Female",
+     "dob": "1985-07-21",
+     "area": "Ward 2, Made-up District",
+     "capturedAt": "2026-11-08T08:15:00.000Z",
+     "chwId": "CHW-0510",
+     "chwName": "Blessing Synthetic",
+     "facilityId": "SANDBOX-CLINIC-B",
+     "riskLevel": "GREEN",
+     "consent": {
+      "asked": true,
+      "given": true,
+      "at": "2026-11-08T08:15:00.000Z"
+     },
+     "programmes": {
+      "fp": {
+       "fhirEpisode": "active"
+      },
+      "htn": {
+       "fhirEpisode": "finished"
+      }
+     }
+    },
+    "errors": [],
+    "warnings": [],
+    "notes": [
+     "Hypertension closed in the source system."
+    ]
+   }
+  ],
+  "skipped": {},
+  "errors": [],
+  "warnings": []
+ },
+ "preview": {
+  "kind": "csv",
+  "fileName": "",
+  "rows": [
+   {
+    "n": 1,
+    "line": 0,
+    "label": "Nomvula Synthetic",
+    "enc": {
+     "answers": {
+      "temperature": 38.6,
+      "systolic_bp": 162,
+      "diastolic_bp": 104,
+      "glucose": 12.4
+     },
+     "id": "fhir_61d95ea8-a851-4ffa-83af-ef3bb42fabb5",
+     "patientId": "PHL-7K2M-9QXR-5",
+     "name": "Nomvula Synthetic",
+     "sex": "Female",
+     "dob": "1991-03-14",
+     "phone": "+263 77 000 0101",
+     "area": "Ward 4, Made-up District",
+     "capturedAt": "2026-11-01T08:30:00.000Z",
+     "chwId": "CHW-0421",
+     "chwName": "Thandi Synthetic",
+     "facilityId": "SANDBOX-CLINIC-A",
+     "riskLevel": "RED",
+     "flags": [
+      "Hypertensive crisis: BP 162/104 mmHg",
+      "Fever reported (temperature 38.6 °C)"
+     ],
+     "referral": true,
+     "referralUrgency": "immediate",
+     "referralTo": {
+      "name": "Made-up District Hospital",
+      "id": "SANDBOX-HOSPITAL",
+      "phone": "+263 9 000 0000",
+      "district": "Made-up District"
+     },
+     "referralOutcome": {
+      "status": "arrived",
+      "at": "2026-11-02"
+     },
+     "recommendation": "RED: refer immediately to the nearest hospital.",
+     "consent": {
+      "asked": true,
+      "given": true,
+      "at": "2026-11-01T08:29:00.000Z"
+     },
+     "programmes": {
+      "hiv": {
+       "lastVl": 40,
+       "lastVlDate": "2026-10-01"
+      },
+      "anc": {
+       "hb": 10.8
+      },
+      "mh": {
+       "phq9": 11,
+       "phq2": 3
+      }
+     }
+    },
+    "errors": [],
+    "warnings": [],
+    "notes": [],
+    "matches": [],
+    "action": "import"
+   },
+   {
+    "n": 2,
+    "line": 0,
+    "label": "Nomvula Synthetic",
+    "enc": {
+     "answers": {
+      "systolic_bp": 138,
+      "diastolic_bp": 88
+     },
+     "id": "fhir_7d0a7213-74f0-4988-925c-7642bc696bcd",
+     "patientId": "PHL-7K2M-9QXR-5",
+     "name": "Nomvula Synthetic",
+     "sex": "Female",
+     "dob": "1991-03-14",
+     "phone": "+263 77 000 0101",
+     "area": "Ward 4, Made-up District",
+     "capturedAt": "2026-11-20T09:00:00.000Z",
+     "chwId": "CHW-0421",
+     "chwName": "Thandi Synthetic",
+     "facilityId": "SANDBOX-CLINIC-A",
+     "riskLevel": "YELLOW",
+     "flags": [
+      "Raised blood pressure"
+     ],
+     "consent": {
+      "asked": true,
+      "given": true,
+      "at": "2026-11-20T09:00:00.000Z"
+     },
+     "programmes": {
+      "dm": {
+       "hba1c": 7.9,
+       "lastGlucose": 9.1,
+       "lastGlucoseDate": "2026-11-15"
+      }
+     }
+    },
+    "errors": [],
+    "warnings": [],
+    "notes": [],
+    "matches": [
+     {
+      "reasons": [
+       "same Health ID",
+       "same name and date of birth",
+       "same phone number"
+      ],
+      "strong": true,
+      "inFile": true,
+      "who": {
+       "key": "row:1",
+       "name": "Nomvula Synthetic",
+       "patientId": "PHL-7K2M-9QXR-5",
+       "patientKey": "",
+       "row": 1
+      }
+     }
+    ],
+    "action": "skip"
+   },
+   {
+    "n": 3,
+    "line": 0,
+    "label": "Tendai Synthetic",
+    "enc": {
+     "answers": {
+      "temperature": 37.2
+     },
+     "id": "fhir_5b1f9854-367c-45a2-9c76-3b53b9efe5fd",
+     "patientId": "PHL-3HNP-W8ZK-X",
+     "name": "Tendai Synthetic",
+     "sex": "Male",
+     "dob": "2025-05-10",
+     "area": "Ward 9, Made-up District",
+     "capturedAt": "2026-11-05T10:00:00.000Z",
+     "chwId": "CHW-0422",
+     "chwName": "Farai Synthetic",
+     "facilityId": "SANDBOX-CLINIC-A",
+     "riskLevel": "GREEN",
+     "consent": {
+      "asked": true,
+      "given": true,
+      "at": "2026-11-05T10:00:00.000Z"
+     },
+     "programmes": {
+      "epi": {
+       "dosesToday": [
+        "penta2",
+        "opv2",
+        "pcv2",
+        "rota2"
+       ],
+       "muac": 13.6
+      }
+     }
+    },
+    "errors": [],
+    "warnings": [],
+    "notes": [],
+    "matches": [],
+    "action": "import"
+   },
+   {
+    "n": 4,
+    "line": 0,
+    "label": "Record 4",
+    "enc": {
+     "answers": {
+      "temperature": 39.1
+     },
+     "id": "fhir_f52549d3-da83-437c-954e-c45e2fa27e25",
+     "sex": "Female",
+     "capturedAt": "2026-11-06T11:00:00.000Z",
+     "chwId": "CHW-0421",
+     "chwName": "Thandi Synthetic",
+     "facilityId": "SANDBOX-CLINIC-A",
+     "riskLevel": "RED",
+     "flags": [
+      "High fever"
+     ],
+     "referral": true,
+     "referralUrgency": "immediate",
+     "recommendation": "RED: refer immediately.",
+     "consent": {
+      "asked": true,
+      "given": false,
+      "at": "2026-11-06T11:00:00.000Z"
+     }
+    },
+    "errors": [],
+    "warnings": [
+     "The file records that consent was declined: kept without name, address, phone, date of birth or identifiers."
+    ],
+    "notes": [],
+    "matches": [],
+    "action": "import"
+   },
+   {
+    "n": 5,
+    "line": 0,
+    "label": "Sipho Synthetic",
+    "enc": {
+     "answers": {},
+     "id": "fhir_4f9fed9f-aeba-480c-864a-ac5eb38e6dfd",
+     "patientId": "PHL-5BQT-2MWD-C",
+     "name": "Sipho Synthetic",
+     "sex": "Male",
+     "area": "Made-up Village",
+     "capturedAt": "2026-11-07T12:00:00.000Z",
+     "chwId": "CHW-0423",
+     "chwName": "Rudo Synthetic",
+     "facilityId": "SANDBOX-CLINIC-A",
+     "riskLevel": "YELLOW",
+     "referral": true,
+     "referralUrgency": "within 24h",
+     "referralTo": {
+      "name": "Made-up Clinic B",
+      "id": "SANDBOX-CLINIC-B"
+     },
+     "recommendation": "Start TB treatment follow-up.",
+     "programmes": {
+      "tb": {
+       "fhirEpisode": "active"
+      }
+     }
+    },
+    "errors": [],
+    "warnings": [],
+    "notes": [],
+    "matches": [],
+    "action": "import"
+   },
+   {
+    "n": 6,
+    "line": 0,
+    "label": "Chipo Synthetic",
+    "enc": {
+     "answers": {
+      "temperature": 36.8,
+      "glucose": 6.1
+     },
+     "id": "fhir_27222138-ce61-4d16-a5a8-394bd8f923e5",
+     "patientId": "PHL-9RFX-6KJN-K",
+     "name": "Chipo Synthetic",
+     "sex": "Female",
+     "dob": "1985-07-21",
+     "area": "Ward 2, Made-up District",
+     "capturedAt": "2026-11-08T08:15:00.000Z",
+     "chwId": "CHW-0510",
+     "chwName": "Blessing Synthetic",
+     "facilityId": "SANDBOX-CLINIC-B",
+     "riskLevel": "GREEN",
+     "consent": {
+      "asked": true,
+      "given": true,
+      "at": "2026-11-08T08:15:00.000Z"
+     },
+     "programmes": {
+      "fp": {
+       "fhirEpisode": "active"
+      },
+      "htn": {
+       "fhirEpisode": "finished"
+      }
+     }
+    },
+    "errors": [],
+    "warnings": [],
+    "notes": [
+     "Hypertension closed in the source system."
+    ],
+    "matches": [],
+    "action": "import"
+   }
+  ],
+  "counts": {
+   "total": 6,
+   "ready": 5,
+   "problems": 0,
+   "duplicates": 1,
+   "warned": 1,
+   "skipped": 1,
+   "merged": 0
+  },
+  "registers": [
+   "hiv",
+   "anc",
+   "mh",
+   "dm",
+   "epi",
+   "tb",
+   "fp",
+   "htn"
+  ]
+ },
+ "built": [
+  {
+   "answers": {
+    "temperature": 38.6,
+    "systolic_bp": 162,
+    "diastolic_bp": 104,
+    "glucose": 12.4
+   },
+   "id": "fhir_61d95ea8-a851-4ffa-83af-ef3bb42fabb5",
+   "patientId": "PHL-7K2M-9QXR-5",
+   "name": "Nomvula Synthetic",
+   "sex": "Female",
+   "dob": "1991-03-14",
+   "phone": "+263 77 000 0101",
+   "area": "Ward 4, Made-up District",
+   "capturedAt": "2026-11-01T08:30:00.000Z",
+   "chwId": "CHW-0421",
+   "chwName": "Thandi Synthetic",
+   "facilityId": "SANDBOX-CLINIC-A",
+   "riskLevel": "RED",
+   "flags": [
+    "Hypertensive crisis: BP 162/104 mmHg",
+    "Fever reported (temperature 38.6 °C)"
+   ],
+   "referral": true,
+   "referralUrgency": "immediate",
+   "referralTo": {
+    "name": "Made-up District Hospital",
+    "id": "SANDBOX-HOSPITAL",
+    "phone": "+263 9 000 0000",
+    "district": "Made-up District"
+   },
+   "referralOutcome": {
+    "status": "arrived",
+    "at": "2026-11-02"
+   },
+   "recommendation": "RED: refer immediately to the nearest hospital.",
+   "consent": {
+    "asked": true,
+    "given": true,
+    "at": "2026-11-01T08:29:00.000Z"
+   },
+   "programmes": {
+    "hiv": {
+     "lastVl": 40,
+     "lastVlDate": "2026-10-01"
+    },
+    "anc": {
+     "hb": 10.8
+    },
+    "mh": {
+     "phq9": 11,
+     "phq2": 3
+    }
+   },
+   "suspectedConditions": [],
+   "engineVersion": null,
+   "patientKey": "nomvula synthetic|ward 4, made-up district",
+   "updatedAt": "2026-11-27T10:00:00.000Z",
+   "visitType": "import",
+   "source": "import",
+   "importedFrom": {
+    "kind": "csv",
+    "at": "2026-11-27T10:00:00.000Z",
+    "row": 1
+   },
+   "clinicalNote": "Brought in from earlier records.",
+   "synced": false
+  },
+  {
+   "answers": {
+    "temperature": 37.2
+   },
+   "id": "fhir_5b1f9854-367c-45a2-9c76-3b53b9efe5fd",
+   "patientId": "PHL-3HNP-W8ZK-X",
+   "name": "Tendai Synthetic",
+   "sex": "Male",
+   "dob": "2025-05-10",
+   "area": "Ward 9, Made-up District",
+   "capturedAt": "2026-11-05T10:00:00.000Z",
+   "chwId": "CHW-0422",
+   "chwName": "Farai Synthetic",
+   "facilityId": "SANDBOX-CLINIC-A",
+   "riskLevel": "GREEN",
+   "consent": {
+    "asked": true,
+    "given": true,
+    "at": "2026-11-05T10:00:00.000Z"
+   },
+   "programmes": {
+    "epi": {
+     "dosesToday": [
+      "penta2",
+      "opv2",
+      "pcv2",
+      "rota2"
+     ],
+     "muac": 13.6
+    }
+   },
+   "flags": [],
+   "suspectedConditions": [],
+   "recommendation": "",
+   "referral": false,
+   "referralUrgency": "none",
+   "engineVersion": null,
+   "patientKey": "tendai synthetic|ward 9, made-up district",
+   "updatedAt": "2026-11-27T10:00:00.000Z",
+   "visitType": "import",
+   "source": "import",
+   "importedFrom": {
+    "kind": "csv",
+    "at": "2026-11-27T10:00:00.000Z",
+    "row": 3
+   },
+   "clinicalNote": "Brought in from earlier records.",
+   "synced": false
+  },
+  {
+   "answers": {
+    "temperature": 39.1
+   },
+   "id": "fhir_f52549d3-da83-437c-954e-c45e2fa27e25",
+   "sex": "Female",
+   "capturedAt": "2026-11-06T11:00:00.000Z",
+   "chwId": "CHW-0421",
+   "chwName": "Thandi Synthetic",
+   "facilityId": "SANDBOX-CLINIC-A",
+   "riskLevel": "RED",
+   "flags": [
+    "High fever"
+   ],
+   "referral": true,
+   "referralUrgency": "immediate",
+   "recommendation": "RED: refer immediately.",
+   "consent": {
+    "asked": true,
+    "given": false,
+    "at": "2026-11-06T11:00:00.000Z"
+   },
+   "suspectedConditions": [],
+   "engineVersion": null,
+   "name": "(anonymous)",
+   "area": "",
+   "updatedAt": "2026-11-27T10:00:00.000Z",
+   "visitType": "import",
+   "source": "import",
+   "importedFrom": {
+    "kind": "csv",
+    "at": "2026-11-27T10:00:00.000Z",
+    "row": 4
+   },
+   "clinicalNote": "Brought in from earlier records.",
+   "synced": false
+  },
+  {
+   "answers": {},
+   "id": "fhir_4f9fed9f-aeba-480c-864a-ac5eb38e6dfd",
+   "patientId": "PHL-5BQT-2MWD-C",
+   "name": "Sipho Synthetic",
+   "sex": "Male",
+   "area": "Made-up Village",
+   "capturedAt": "2026-11-07T12:00:00.000Z",
+   "chwId": "CHW-0423",
+   "chwName": "Rudo Synthetic",
+   "facilityId": "SANDBOX-CLINIC-A",
+   "riskLevel": "YELLOW",
+   "referral": true,
+   "referralUrgency": "within 24h",
+   "referralTo": {
+    "name": "Made-up Clinic B",
+    "id": "SANDBOX-CLINIC-B"
+   },
+   "recommendation": "Start TB treatment follow-up.",
+   "programmes": {
+    "tb": {
+     "fhirEpisode": "active"
+    }
+   },
+   "flags": [],
+   "suspectedConditions": [],
+   "engineVersion": null,
+   "consent": {
+    "asked": false,
+    "given": false
+   },
+   "patientKey": "sipho synthetic|made-up village",
+   "updatedAt": "2026-11-27T10:00:00.000Z",
+   "visitType": "import",
+   "source": "import",
+   "importedFrom": {
+    "kind": "csv",
+    "at": "2026-11-27T10:00:00.000Z",
+    "row": 5
+   },
+   "clinicalNote": "Brought in from earlier records.",
+   "synced": false
+  },
+  {
+   "answers": {
+    "temperature": 36.8,
+    "glucose": 6.1
+   },
+   "id": "fhir_27222138-ce61-4d16-a5a8-394bd8f923e5",
+   "patientId": "PHL-9RFX-6KJN-K",
+   "name": "Chipo Synthetic",
+   "sex": "Female",
+   "dob": "1985-07-21",
+   "area": "Ward 2, Made-up District",
+   "capturedAt": "2026-11-08T08:15:00.000Z",
+   "chwId": "CHW-0510",
+   "chwName": "Blessing Synthetic",
+   "facilityId": "SANDBOX-CLINIC-B",
+   "riskLevel": "GREEN",
+   "consent": {
+    "asked": true,
+    "given": true,
+    "at": "2026-11-08T08:15:00.000Z"
+   },
+   "programmes": {
+    "fp": {
+     "fhirEpisode": "active"
+    },
+    "htn": {
+     "fhirEpisode": "finished"
+    }
+   },
+   "flags": [],
+   "suspectedConditions": [],
+   "recommendation": "",
+   "referral": false,
+   "referralUrgency": "none",
+   "engineVersion": null,
+   "patientKey": "chipo synthetic|ward 2, made-up district",
+   "updatedAt": "2026-11-27T10:00:00.000Z",
+   "visitType": "import",
+   "source": "import",
+   "importedFrom": {
+    "kind": "csv",
+    "at": "2026-11-27T10:00:00.000Z",
+    "row": 6
+   },
+   "clinicalNote": "Brought in from earlier records. Hypertension closed in the source system.",
+   "synced": false
+  }
+ ]
+}

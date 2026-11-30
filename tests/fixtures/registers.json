@@ -1,0 +1,178 @@
+{
+  "about": "Two care-programme registers (HIV/ART and antenatal) as a register provider describes them, copied from Phila Health Ecosystem for the importer tests: get(id) gives the register, fields(id) its fields.",
+  "registers": {
+    "hiv": {
+      "id": "hiv",
+      "label": "HIV care & ART",
+      "fields": [
+        {
+          "id": "hivStatus",
+          "label": "HIV status",
+          "type": "choice",
+          "options": [
+            "Not tested",
+            "Negative",
+            "Positive"
+          ]
+        },
+        {
+          "id": "artStart",
+          "label": "ART start date",
+          "type": "date"
+        },
+        {
+          "id": "regimen",
+          "label": "Current regimen",
+          "type": "choice",
+          "options": [
+            "TLD (TDF/3TC/DTG)",
+            "TAF/FTC/DTG",
+            "ABC/3TC/DTG",
+            "AZT/3TC/DTG",
+            "Paediatric ABC/3TC/DTG",
+            "Second-line / other"
+          ]
+        },
+        {
+          "id": "lastVlDate",
+          "label": "Last viral load — date",
+          "type": "date"
+        },
+        {
+          "id": "lastVl",
+          "label": "Last viral load",
+          "type": "number",
+          "unit": "copies/mL",
+          "min": 0,
+          "max": 10000000
+        },
+        {
+          "id": "tpt",
+          "label": "TB preventive therapy",
+          "type": "choice",
+          "options": [
+            "Not started",
+            "On TPT",
+            "Completed",
+            "Not eligible"
+          ]
+        },
+        {
+          "id": "ctx",
+          "label": "Co-trimoxazole prophylaxis",
+          "type": "boolean"
+        },
+        {
+          "id": "adherence",
+          "label": "Adherence",
+          "type": "choice",
+          "options": [
+            "Good",
+            "Missed some doses",
+            "Poor / interrupted"
+          ]
+        },
+        {
+          "id": "nextRefill",
+          "label": "Next drug refill",
+          "type": "date"
+        }
+      ]
+    },
+    "anc": {
+      "id": "anc",
+      "label": "Antenatal care",
+      "fields": [
+        {
+          "id": "lmp",
+          "label": "Last menstrual period (LMP)",
+          "type": "date"
+        },
+        {
+          "id": "contactNo",
+          "label": "ANC contacts completed",
+          "type": "number",
+          "min": 0,
+          "max": 12
+        },
+        {
+          "id": "gravida",
+          "label": "Gravida",
+          "type": "number",
+          "min": 1,
+          "max": 20
+        },
+        {
+          "id": "para",
+          "label": "Para",
+          "type": "number",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "id": "hivTest",
+          "label": "HIV test in pregnancy",
+          "type": "choice",
+          "options": [
+            "Not done",
+            "Negative",
+            "Positive"
+          ]
+        },
+        {
+          "id": "syphilisTest",
+          "label": "Syphilis test",
+          "type": "choice",
+          "options": [
+            "Not done",
+            "Negative",
+            "Positive"
+          ]
+        },
+        {
+          "id": "hb",
+          "label": "Haemoglobin",
+          "type": "number",
+          "unit": "g/dL",
+          "min": 2,
+          "max": 20
+        },
+        {
+          "id": "iptp",
+          "label": "IPTp-SP doses given",
+          "type": "number",
+          "min": 0,
+          "max": 6
+        },
+        {
+          "id": "td",
+          "label": "Td doses in pregnancy",
+          "type": "number",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "id": "ifa",
+          "label": "Iron + folic acid supplied",
+          "type": "boolean"
+        },
+        {
+          "id": "birthPlan",
+          "label": "Birth plan / place of delivery",
+          "type": "text"
+        },
+        {
+          "id": "outcome",
+          "label": "Pregnancy outcome",
+          "type": "choice",
+          "options": [
+            "Live birth",
+            "Stillbirth",
+            "Miscarriage",
+            "Referred for delivery"
+          ]
+        }
+      ]
+    }
+  }
+}
