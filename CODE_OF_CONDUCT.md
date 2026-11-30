@@ -40,6 +40,17 @@ Instances of abusive, harassing, or otherwise unacceptable behavior may be repor
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 
+## Young Contributors
+
+Contributors under 18 are welcome, within the minimum age of the platform that hosts this project. A report that
+involves someone under 18 is handled first, privately, and by a community leader who is not involved. Personal
+information a young contributor shares by mistake (a name with a school, a phone number, a photograph, a location)
+is removed from issues, pull requests and discussions as soon as it is seen, and nobody asks a young contributor for
+personal information, contact outside the project's public spaces, or a private conversation. Conduct towards a
+young contributor that would be a Warning elsewhere goes straight to a Temporary or Permanent Ban, and a report that
+suggests a child is at risk is passed to the platform's safety team and, where the law requires it, to the
+authorities.
+
 ## Enforcement Guidelines
 
 Community leaders will follow these Community Impact Guidelines in determining the consequences for any action they deem in violation of this Code of Conduct:
@@ -48,7 +59,7 @@ Community leaders will follow these Community Impact Guidelines in determining t
 
 **Community Impact**: Use of inappropriate language or other behavior deemed unprofessional or unwelcome in the community.
 
-**Consequence**: A private, written warning from community leaders, providing clarity around the nature of the violation and an explanation of why the behavior was inappropriate. A public apology may be requested.
+**Consequence**: A private, written warning from community leaders, providing clarity around the nature of the violation and an explanation of why the behavior was inappropriate. A public apology may be requested. <!-- voice-guard:allow (Contributor Covenant 2.1 wording) -->
 
 ### 2. Warning
 
@@ -70,7 +81,7 @@ Community leaders will follow these Community Impact Guidelines in determining t
 
 ## Attribution
 
-This Code of Conduct is adapted from the [Contributor Covenant][homepage], version 2.1, available at [https://www.contributor-covenant.org/version/2/1/code_of_conduct.html][v2.1].
+This Code of Conduct is adapted from the [Contributor Covenant][homepage], version 2.1, available at [https://www.contributor-covenant.org/version/2/1/code_of_conduct.html][v2.1]. The section "Young Contributors" is our own.
 
 Community Impact Guidelines were inspired by [Mozilla's code of conduct enforcement ladder][Mozilla CoC].
 

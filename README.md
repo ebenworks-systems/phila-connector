@@ -167,6 +167,23 @@ writes (`npm run golden`) and `tests/golden.test.mjs` keeps current. CI runs Nod
 - **Dry run first.** The DHIS2 push is designed around a dry run and an import of the same payload; `payloadHash`
   proves they match.
 
+## Privacy and data protection
+
+Health records are sensitive personal information, and the connector is built for the laws that protect them:
+South Africa's Protection of Personal Information Act, 2013 (POPIA), Zimbabwe's Cyber and Data Protection Act, 2021
+(Chapter 12:07) with Statutory Instrument 155 of 2024, Zambia's Data Protection Act, 2021 and Botswana's Data
+Protection Act, 2018. The organisation that runs it (a clinic, a programme, a ministry) is the responsible party or
+controller under those laws; the connector gives it these controls:
+
+- **It collects nothing of its own.** No telemetry, no analytics, no call home. It reaches only the FHIR server or
+  DHIS2 instance you name, when you call it.
+- **Consent travels with the record.** A declined consent exports no identity, and a question never asked exports
+  no Consent resource, so a receiving system cannot read a refusal as a yes.
+- **Aggregate data to DHIS2.** The DHIS2 client sends counts per facility and month, never a person's record.
+- **Credentials stay on the server** that holds them, out of every status, error and log line.
+
+How it handles each kind of data, and how to report a vulnerability, is in [SECURITY.md](SECURITY.md).
+
 ## Contributing, security and conduct
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
