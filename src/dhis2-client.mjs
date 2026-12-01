@@ -59,6 +59,11 @@ export class Dhis2Error extends Error {
   }
 }
 
+/** DHIS2's own "default" category combo, created with the same identifier on every instance. A data set
+ *  whose attribute combo is this one needs no attribute option on its values. */
+export const DEFAULT_CATEGORY_COMBO = 'bjDvmb4bfuf';
+export const isDefaultCombo = (combo) => !combo || combo.id === DEFAULT_CATEGORY_COMBO || combo.name === 'default';
+
 const isLoopback = (host) => host === 'localhost' || host === '[::1]' || host === '::1' || /^127\.\d+\.\d+\.\d+$/.test(host);
 
 /** Where this tenant's DHIS2 is and how the server signs in to it, from the environment.
@@ -125,7 +130,13 @@ async function readText(response, max) {
 
 /** The ImportSummary of a dataValueSets answer, however the version wraps it: since DHIS2 2.38 a
  *  WebMessage `{httpStatus, status, response: {responseType: 'ImportSummary', ...}}`, before it the
- *  summary itself. Null when the body is not a summary. */
+ *  summary itself. Null when the body is not a summary.
+ *
+ *  `rejected` is how many values DHIS2 refused (its `rejectedIndexes`, null when the version does not
+ *  send them). The counts alone cannot say it: when 2.43 refuses a whole import (status ERROR, one
+ *  conflict listing every value) it reports 0 imported, 0 updated and 0 ignored. A 2.43 conflict also
+ *  carries no `object`; its `value` names what was refused. A conflict keeps its first 50 indexes and,
+ *  in `indexCount`, how many it listed, so a reader can tell a conflict that covers every value. */
 export function readSummary(body) {
   if (!body || typeof body !== 'object') return null;
   const s = body.response && typeof body.response === 'object' && (body.response.importCount || body.response.responseType === 'ImportSummary')
@@ -138,6 +149,7 @@ export function readSummary(body) {
     value: x && x.value != null ? String(x.value).slice(0, 400) : '',
     errorCode: x && x.errorCode ? String(x.errorCode).slice(0, 20) : '',
     indexes: Array.isArray(x && x.indexes) ? x.indexes.filter(Number.isInteger).slice(0, 50) : [],
+    indexCount: Array.isArray(x && x.indexes) ? x.indexes.filter(Number.isInteger).length : 0,
   }));
   return {
     status: String(s.status || body.status || '').toUpperCase() || 'UNKNOWN',
@@ -145,6 +157,7 @@ export function readSummary(body) {
     imported: n(c.imported), updated: n(c.updated), ignored: n(c.ignored), deleted: n(c.deleted),
     conflicts,
     conflictCount: Array.isArray(s.conflicts) ? s.conflicts.length : 0,
+    rejected: Array.isArray(s.rejectedIndexes) ? s.rejectedIndexes.length : null,
   };
 }
 
@@ -259,16 +272,26 @@ export function createDhis2Client({ url, authorization, fetchImpl = globalThis.f
         serverDate: str(sys.serverDate, 40), username: str(me.username, 120), name: str(me.name, 120) };
     },
 
-    /** Organisation units (under `rootOrgUnit` when given), data sets, and aggregate data elements
-     *  (only the data set's when one is chosen) with their category option combos. */
+    /** Organisation units (under `rootOrgUnit` when given), data sets with their attribute category
+     *  combo, and aggregate data elements (only the data set's when one is chosen) with their category
+     *  option combos.
+     *
+     *  For the chosen data set it also reads the two things DHIS2 2.43 checks for a whole import before
+     *  it takes any value (tried against the public demo on 1 Dec 2026): which of the pulled units are
+     *  assigned to the data set (`organisationUnits`, identifiers; a value for any other unit makes 2.43
+     *  refuse every value with E8022, while 2.41 and 2.42 store it where the data set's forms never
+     *  show it), and the options of the data set's attribute combo (`attributeOptionCombos`; with a
+     *  combo that is not "default", 2.43 refuses values sent without one, E8023). Both lists are left
+     *  out when no data set is chosen, so "unknown" stays distinct from "none". */
     async metadata({ rootOrgUnit = '', dataSet = '' } = {}) {
       const organisationUnits = (await list('organisationUnits', {
         fields: 'id,name,code,level,path',
         filters: rootOrgUnit ? ['path:like:' + rootOrgUnit] : [],
       })).map((u) => ({ id: str(u.id, 11), name: str(u.name), code: str(u.code, 60), level: Number(u.level) || null, path: str(u.path, 400) }));
       const dataSets = (await list('dataSets', {
-        fields: 'id,name,code,periodType,dataSetElements[dataElement[id]]',
+        fields: 'id,name,code,periodType,categoryCombo[id,name],dataSetElements[dataElement[id]]',
       })).map((d) => ({ id: str(d.id, 11), name: str(d.name), code: str(d.code, 60), periodType: str(d.periodType, 30),
+        categoryCombo: d.categoryCombo && d.categoryCombo.id ? { id: str(d.categoryCombo.id, 11), name: str(d.categoryCombo.name) } : null,
         elements: (Array.isArray(d.dataSetElements) ? d.dataSetElements : []).map((x) => x && x.dataElement && str(x.dataElement.id, 11)).filter(Boolean) }));
       const dataElements = (await list('dataElements', {
         fields: 'id,name,code,valueType,categoryCombo[id,name,categoryOptionCombos[id,name]]',
@@ -277,6 +300,19 @@ export function createDhis2Client({ url, authorization, fetchImpl = globalThis.f
         categoryCombo: e.categoryCombo ? { id: str(e.categoryCombo.id, 11), name: str(e.categoryCombo.name) } : null,
         categoryOptionCombos: (e.categoryCombo && Array.isArray(e.categoryCombo.categoryOptionCombos) ? e.categoryCombo.categoryOptionCombos : [])
           .map((c) => ({ id: str(c.id, 11), name: str(c.name) })) }));
+      const chosen = dataSet ? dataSets.find((d) => d.id === dataSet) : null;
+      if (chosen) {
+        const pulled = new Set(organisationUnits.map((u) => u.id));
+        chosen.organisationUnits = (await list('organisationUnits', {
+          fields: 'id',
+          filters: [...(rootOrgUnit ? ['path:like:' + rootOrgUnit] : []), 'dataSets.id:eq:' + dataSet],
+        })).map((u) => str(u && u.id, 11)).filter((id) => pulled.has(id));
+        const combo = chosen.categoryCombo;
+        chosen.attributeOptionCombos = combo && !isDefaultCombo(combo) ? (await list('categoryOptionCombos', {
+          fields: 'id,name',
+          filters: ['categoryCombo.id:eq:' + combo.id],
+        })).map((c) => ({ id: str(c.id, 11), name: str(c.name) })) : [];
+      }
       return { organisationUnits, dataSets, dataElements };
     },
 

@@ -10,8 +10,9 @@
  */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { dhis2FromEnv, createDhis2Client, readSummary, payloadHash, Dhis2Error } from '../src/dhis2-client.mjs';
-import { startStandIn, DEFAULT_COC } from './helpers/dhis2-standin.mjs';
+import { readFileSync } from 'node:fs';
+import { dhis2FromEnv, createDhis2Client, readSummary, payloadHash, Dhis2Error, isDefaultCombo } from '../src/dhis2-client.mjs';
+import { startStandIn, DEFAULT_COC, partnerDataSet } from './helpers/dhis2-standin.mjs';
 import { freePort } from './helpers/free-port.mjs';
 
 let si;
@@ -234,4 +235,112 @@ test('a payload with the wrong shape is refused by the stand-in, so these tests 
   assert.deepEqual(out.conflicts.map((x) => x.errorCode), ['E7611', 'E7617', 'E7619'],
     'a dashed period, a missing option combo on a disaggregated element, and a number not sent as text');
   assert.equal(DEFAULT_COC.length, 11);
+});
+
+/* ── what a real DHIS2 answered (the public demo, 1 Dec 2026) ─────────── */
+
+const REAL = JSON.parse(readFileSync(new URL('./fixtures/dhis2-real-answers.json', import.meta.url), 'utf8')).answers;
+
+test('the import summaries real DHIS2 2.41 and 2.43 sent are read as they were sent', () => {
+  const two = readSummary(REAL.v2_41_two_conflicts.body);
+  assert.deepEqual([REAL.v2_41_two_conflicts.httpStatus, two.status, two.imported, two.updated, two.ignored, two.conflictCount, two.rejected],
+    [409, 'WARNING', 6, 1, 2, 2, 2]);
+  assert.deepEqual(two.conflicts.map((c) => [c.errorCode, c.indexes]), [['E7612', [6]], ['E7641', [7]]]);
+  assert.equal(two.conflicts[0].object, 'FxUid000001', '2.41 names the refused object');
+
+  const one43 = readSummary(REAL.v2_43_one_value_refused.body);
+  assert.deepEqual([REAL.v2_43_one_value_refused.httpStatus, one43.status, one43.updated, one43.ignored, one43.rejected], [200, 'WARNING', 1, 1, 1],
+    '2.43 refuses a value of the wrong type alone, and answers 200');
+  assert.equal(one43.conflicts[0].errorCode, 'E8122');
+
+  // 2.43 refusing a whole import: every count is 0, so only rejectedIndexes says how many values went nowhere.
+  for (const [name, code, values] of [['v2_43_unassigned_unit_refuses_all', 'E8022', 3], ['v2_43_element_outside_set_refuses_all', 'E8020', 10],
+    ['v2_43_attribute_option_missing', 'E8023', 1]]) {
+    const s = readSummary(REAL[name].body);
+    assert.deepEqual([REAL[name].httpStatus, s.status, s.imported, s.updated, s.ignored, s.conflictCount, s.rejected], [409, 'ERROR', 0, 0, 0, 1, values], name);
+    assert.equal(s.conflicts[0].errorCode, code, name);
+    assert.equal(s.conflicts[0].indexes.length, values, `${name}: the one conflict lists every value`);
+    assert.equal(s.conflicts[0].indexCount, values, `${name}: the count of indexes says it covers every value`);
+    assert.equal(s.conflicts[0].object, '', `${name}: 2.43 sends no object`);
+    assert.match(s.conflicts[0].value, /not usable with/, name);
+  }
+  const fine = readSummary(REAL.v2_43_success.body);
+  assert.deepEqual([fine.status, fine.conflictCount, fine.rejected], ['SUCCESS', 0, 0]);
+  // 2.41 and 2.42 take a value for a unit its data set is not assigned to.
+  assert.deepEqual([readSummary(REAL.v2_41_unassigned_unit_taken.body).status, readSummary(REAL.v2_41_unassigned_unit_taken.body).imported], ['SUCCESS', 3]);
+  assert.equal(readSummary({ status: 'SUCCESS', importCount: { imported: 1 } }).rejected, null, 'a version without rejectedIndexes says nothing');
+  // A conflict keeps its first 50 indexes, and counts them all, so a whole refusal of a big return is still known.
+  const big = readSummary({ status: 'ERROR', importCount: {}, conflicts: [{ value: 'x', errorCode: 'E8022', indexes: [...Array(120).keys()] }] });
+  assert.deepEqual([big.conflicts[0].indexes.length, big.conflicts[0].indexCount], [50, 120]);
+});
+
+test('a real pager is followed to its last page', async () => {
+  const pager = REAL.v2_41_pager.body.pager;
+  assert.ok(Number.isFinite(pager.pageCount) && pager.pageCount > 1, 'real DHIS2 sends pageCount without being asked (2.41, 2.42, 2.43)');
+  // Three pages shaped like the real one; the client reads all three and stops.
+  const pages = [1, 2, 3].map((page) => ({ ...REAL.v2_41_pager.body, pager: { ...pager, page, pageCount: 3 },
+    organisationUnits: REAL.v2_41_pager.body.organisationUnits.map((u) => ({ ...u, id: u.id.slice(0, 10) + page })) }));
+  const seen = [];
+  const c = createDhis2Client({ url: 'https://dhis2.example.org', authorization: 'ApiToken x', sleep, fetchImpl: async (u) => {
+    const url = new URL(u); seen.push(url.pathname + ':' + url.searchParams.get('page'));
+    const body = url.pathname.endsWith('/organisationUnits') ? pages[Number(url.searchParams.get('page')) - 1] : { pager: { page: 1, pageCount: 1 }, dataSets: [], dataElements: [] };
+    return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  } });
+  const meta = await c.metadata();
+  assert.equal(meta.organisationUnits.length, 6);
+  assert.deepEqual(seen.filter((s) => s.startsWith('/api/organisationUnits')), ['/api/organisationUnits:1', '/api/organisationUnits:2', '/api/organisationUnits:3']);
+});
+
+test('a chosen data set comes with the units assigned to it and the options of its attribute combo', async () => {
+  const partner = await startStandIn({ extend: { dataSets: [partnerDataSet] } });
+  try {
+    const c = createDhis2Client({ url: partner.base, authorization: 'ApiToken ' + partner.token, sleep });
+    const m = await c.metadata({ rootOrgUnit: 'DistRictA01', dataSet: 'DsMonthly01' });
+    const set = m.dataSets.find((d) => d.id === 'DsMonthly01');
+    assert.deepEqual(set.organisationUnits.sort(), ['OuDelHosp01', 'OuGugClin02', 'OuKhaClin03', 'OuMfuClin01'],
+      'assigned and under the top unit: not the outreach team, not the other district\'s clinic');
+    assert.deepEqual(set.attributeOptionCombos, [], 'the default attribute combo has nothing to choose');
+    assert.ok(isDefaultCombo(set.categoryCombo));
+    assert.ok(m.dataSets.filter((d) => d.id !== 'DsMonthly01').every((d) => !('organisationUnits' in d) && !('attributeOptionCombos' in d)),
+      'only the chosen set: unknown stays apart from none');
+    const assignCall = partner.state.requests.find((r) => r.path === '/api/organisationUnits' && r.filters.includes('dataSets.id:eq:DsMonthly01'));
+    assert.ok(assignCall && assignCall.filters.includes('path:like:DistRictA01') && assignCall.query.fields === 'id');
+
+    const p = await c.metadata({ dataSet: 'DsPartner01' });
+    const ps = p.dataSets.find((d) => d.id === 'DsPartner01');
+    assert.deepEqual(ps.categoryCombo, { id: 'CcPartner01', name: 'Implementing partner' });
+    assert.deepEqual(ps.attributeOptionCombos.map((o) => o.name), ['Partner A', 'Partner B']);
+    assert.deepEqual(ps.organisationUnits.sort(), ['OuKhaClin03', 'OuMfuClin01']);
+    assert.ok(partner.state.requests.some((r) => r.path === '/api/categoryOptionCombos' && r.filters.includes('categoryCombo.id:eq:CcPartner01')));
+
+    const none = await c.metadata();
+    assert.ok(none.dataSets.every((d) => !('organisationUnits' in d)), 'no data set chosen, no assignment read');
+  } finally { await partner.close(); }
+});
+
+test('the strict stand-in answers a whole-import refusal the way real 2.43 did', async () => {
+  const strict = await startStandIn({ strict: true, extend: { dataSets: [partnerDataSet] } });
+  try {
+    const c = createDhis2Client({ url: strict.base, authorization: 'ApiToken ' + strict.token, sleep });
+    const real = readSummary(REAL.v2_43_unassigned_unit_refuses_all.body);
+    const v = (orgUnit, value) => ({ dataElement: 'DeContacts1', period: '202608', orgUnit, value });
+    const out = await c.sendDataValues({ dataSet: 'DsMonthly01', dataValues: [v('OuKhaClin03', '3'), v('OuMfuClin01', '4'), v('OuNyaOutr07', '5')] }, { dryRun: true });
+    for (const k of ['status', 'imported', 'updated', 'ignored', 'conflictCount', 'rejected']) assert.equal(out[k], real[k], k);
+    assert.equal(out.httpStatus, REAL.v2_43_unassigned_unit_refuses_all.httpStatus);
+    assert.equal(out.conflicts[0].errorCode, 'E8022');
+    assert.deepEqual(out.conflicts[0].indexes, [0, 1, 2]);
+    assert.equal(out.conflicts[0].object, '');
+    assert.match(out.conflicts[0].value, /not usable with org unit\(s\): `\[OuNyaOutr07\]`/);
+    // The same import without the unassigned unit goes in.
+    const ok = await c.sendDataValues({ dataSet: 'DsMonthly01', dataValues: [v('OuKhaClin03', '3'), v('OuMfuClin01', '4')] }, { dryRun: true });
+    assert.deepEqual([ok.status, ok.imported, ok.rejected], ['SUCCESS', 2, 0]);
+    // An attribute combo with no option chosen, then with one.
+    const noAoc = await c.sendDataValues({ dataSet: 'DsPartner01', dataValues: [v('OuKhaClin03', '3')] }, { dryRun: true });
+    assert.deepEqual([noAoc.status, noAoc.conflicts[0].errorCode, noAoc.rejected], ['ERROR', 'E8023', 1]);
+    const withAoc = await c.sendDataValues({ dataSet: 'DsPartner01', dataValues: [{ ...v('OuKhaClin03', '3'), attributeOptionCombo: 'AocPartnrA1' }] }, { dryRun: true });
+    assert.equal(withAoc.status, 'SUCCESS');
+    // A value of the wrong type alone: 200, WARNING, the rest in.
+    const one = await c.sendDataValues({ dataSet: 'DsMonthly01', dataValues: [v('OuKhaClin03', '3'), v('OuMfuClin01', '4.5')] }, { dryRun: true });
+    assert.deepEqual([one.httpStatus, one.status, one.imported, one.rejected, one.conflicts[0].errorCode], [200, 'WARNING', 1, 1, 'E8122']);
+  } finally { await strict.close(); }
 });

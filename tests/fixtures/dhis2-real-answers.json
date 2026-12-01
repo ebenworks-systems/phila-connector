@@ -1,0 +1,578 @@
+{
+ "source": "Answers of the public DHIS2 demo (Sierra Leone database) to dry runs (dryRun=true) of synthetic values, 1 Dec 2026: versions 2.41.11 and 2.43.2.1. Every identifier, name and code is replaced with an invented one; HllvX50cXC0 is DHIS2's own default option combo, the same on every instance. Status codes, counts, error codes, field names and message wording are as DHIS2 sent them.",
+ "answers": {
+  "v2_41_two_conflicts": {
+   "httpStatus": 409,
+   "body": {
+    "httpStatus": "Conflict",
+    "httpStatusCode": 409,
+    "status": "WARNING",
+    "message": "One more conflicts encountered, please check import summary.",
+    "response": {
+     "responseType": "ImportSummary",
+     "status": "WARNING",
+     "importOptions": {
+      "idSchemes": {},
+      "dryRun": true,
+      "async": false,
+      "importStrategy": "CREATE_AND_UPDATE",
+      "mergeMode": "REPLACE",
+      "reportMode": "FULL",
+      "skipExistingCheck": false,
+      "sharing": false,
+      "skipNotifications": false,
+      "skipAudit": false,
+      "datasetAllowsPeriods": false,
+      "strictPeriods": false,
+      "strictDataElements": false,
+      "strictCategoryOptionCombos": false,
+      "strictAttributeOptionCombos": false,
+      "strictOrganisationUnits": false,
+      "strictDataSetApproval": false,
+      "strictDataSetLocking": false,
+      "strictDataSetInputPeriods": false,
+      "requireCategoryOptionCombo": false,
+      "requireAttributeOptionCombo": false,
+      "skipPatternValidation": false,
+      "ignoreEmptyCollection": false,
+      "force": false,
+      "firstRowIsHeader": true,
+      "skipLastUpdated": false,
+      "mergeDataValues": false,
+      "skipCache": false
+     },
+     "description": "Import process completed successfully",
+     "importCount": {
+      "imported": 6,
+      "updated": 1,
+      "ignored": 2,
+      "deleted": 0
+     },
+     "conflicts": [
+      {
+       "object": "FxUid000001",
+       "objects": {
+        "organisationUnit": "FxUid000001"
+       },
+       "value": "Organisation unit not found or not accessible: `FxUid000001`",
+       "errorCode": "E7612",
+       "property": "orgUnit",
+       "indexes": [
+        6
+       ]
+      },
+      {
+       "object": "202712",
+       "objects": {
+        "period": "202712",
+        "dataElement": "FxUid000002",
+        "dataSet": "FxUid000003"
+       },
+       "value": "Period: `202712` is after latest open future period: `202611` for data element: `FxUid000002` and data set: `FxUid000003`",
+       "errorCode": "E7641",
+       "property": "period",
+       "indexes": [
+        7
+       ]
+      }
+     ],
+     "rejectedIndexes": [
+      6,
+      7
+     ],
+     "dataSetComplete": "false"
+    }
+   }
+  },
+  "v2_41_one_value_refused": {
+   "httpStatus": 409,
+   "body": {
+    "httpStatus": "Conflict",
+    "httpStatusCode": 409,
+    "status": "WARNING",
+    "message": "One more conflicts encountered, please check import summary.",
+    "response": {
+     "responseType": "ImportSummary",
+     "status": "WARNING",
+     "importOptions": {
+      "idSchemes": {},
+      "dryRun": true,
+      "async": false,
+      "importStrategy": "CREATE_AND_UPDATE",
+      "mergeMode": "REPLACE",
+      "reportMode": "FULL",
+      "skipExistingCheck": false,
+      "sharing": false,
+      "skipNotifications": false,
+      "skipAudit": false,
+      "datasetAllowsPeriods": false,
+      "strictPeriods": false,
+      "strictDataElements": false,
+      "strictCategoryOptionCombos": false,
+      "strictAttributeOptionCombos": false,
+      "strictOrganisationUnits": false,
+      "strictDataSetApproval": false,
+      "strictDataSetLocking": false,
+      "strictDataSetInputPeriods": false,
+      "requireCategoryOptionCombo": false,
+      "requireAttributeOptionCombo": false,
+      "skipPatternValidation": false,
+      "ignoreEmptyCollection": false,
+      "force": false,
+      "firstRowIsHeader": true,
+      "skipLastUpdated": false,
+      "mergeDataValues": false,
+      "skipCache": false
+     },
+     "description": "Import process completed successfully",
+     "importCount": {
+      "imported": 0,
+      "updated": 1,
+      "ignored": 1,
+      "deleted": 0
+     },
+     "conflicts": [
+      {
+       "object": "FxUid000004",
+       "objects": {
+        "dataElement": "FxUid000004",
+        "value": "value_not_zero_or_positive_integer"
+       },
+       "value": "Value must match value type of data element `FxUid000004`: `value_not_zero_or_positive_integer`",
+       "errorCode": "E7619",
+       "property": "value",
+       "indexes": [
+        1
+       ]
+      }
+     ],
+     "rejectedIndexes": [
+      1
+     ],
+     "dataSetComplete": "false"
+    }
+   }
+  },
+  "v2_41_unassigned_unit_taken": {
+   "httpStatus": 200,
+   "body": {
+    "httpStatus": "OK",
+    "httpStatusCode": 200,
+    "status": "OK",
+    "message": "Import was successful.",
+    "response": {
+     "responseType": "ImportSummary",
+     "status": "SUCCESS",
+     "importOptions": {
+      "idSchemes": {},
+      "dryRun": true,
+      "async": false,
+      "importStrategy": "CREATE_AND_UPDATE",
+      "mergeMode": "REPLACE",
+      "reportMode": "FULL",
+      "skipExistingCheck": false,
+      "sharing": false,
+      "skipNotifications": false,
+      "skipAudit": false,
+      "datasetAllowsPeriods": false,
+      "strictPeriods": false,
+      "strictDataElements": false,
+      "strictCategoryOptionCombos": false,
+      "strictAttributeOptionCombos": false,
+      "strictOrganisationUnits": false,
+      "strictDataSetApproval": false,
+      "strictDataSetLocking": false,
+      "strictDataSetInputPeriods": false,
+      "requireCategoryOptionCombo": false,
+      "requireAttributeOptionCombo": false,
+      "skipPatternValidation": false,
+      "ignoreEmptyCollection": false,
+      "force": false,
+      "firstRowIsHeader": true,
+      "skipLastUpdated": false,
+      "mergeDataValues": false,
+      "skipCache": false
+     },
+     "description": "Import process completed successfully",
+     "importCount": {
+      "imported": 3,
+      "updated": 0,
+      "ignored": 0,
+      "deleted": 0
+     },
+     "conflicts": [],
+     "rejectedIndexes": [],
+     "dataSetComplete": "false"
+    }
+   }
+  },
+  "v2_41_pager": {
+   "httpStatus": 200,
+   "body": {
+    "pager": {
+     "page": 2,
+     "total": 1332,
+     "pageSize": 2,
+     "nextPage": "https://dhis2.example.org/api/organisationUnits?page=3&pageSize=2&paging=true&fields=id%2Cname%2Ccode%2Clevel%2Cpath&order=name%3Aasc",
+     "prevPage": "https://dhis2.example.org/api/organisationUnits?pageSize=2&paging=true&fields=id%2Cname%2Ccode%2Clevel%2Cpath&order=name%3Aasc",
+     "pageCount": 666
+    },
+    "organisationUnits": [
+     {
+      "code": "OU_0001",
+      "name": "Facility 1",
+      "path": "/FxUid000005/FxUid000006/FxUid000007/FxUid000008",
+      "id": "FxUid000008",
+      "level": 4
+     },
+     {
+      "code": "OU_0002",
+      "name": "Facility 2",
+      "path": "/FxUid000005/FxUid000009/FxUid000010/FxUid000011",
+      "id": "FxUid000011",
+      "level": 4
+     }
+    ]
+   }
+  },
+  "v2_43_unassigned_unit_refuses_all": {
+   "httpStatus": 409,
+   "body": {
+    "httpStatus": "Conflict",
+    "httpStatusCode": 409,
+    "status": "ERROR",
+    "message": "An error occurred, please check import summary.",
+    "response": {
+     "status": "ERROR",
+     "importOptions": {
+      "idSchemes": {},
+      "atomic": false,
+      "dryRun": true,
+      "async": false,
+      "importStrategy": "CREATE_AND_UPDATE",
+      "mergeMode": "REPLACE",
+      "reportMode": "FULL",
+      "skipExistingCheck": false,
+      "sharing": false,
+      "skipNotifications": false,
+      "skipAudit": false,
+      "datasetAllowsPeriods": false,
+      "strictPeriods": false,
+      "strictDataElements": false,
+      "strictCategoryOptionCombos": false,
+      "strictAttributeOptionCombos": false,
+      "strictOrganisationUnits": false,
+      "strictDataSetApproval": false,
+      "strictDataSetLocking": false,
+      "strictDataSetInputPeriods": false,
+      "requireCategoryOptionCombo": false,
+      "requireAttributeOptionCombo": false,
+      "skipPatternValidation": false,
+      "ignoreEmptyCollection": false,
+      "force": false,
+      "firstRowIsHeader": true,
+      "skipLastUpdated": false,
+      "mergeDataValues": false,
+      "skipCache": false
+     },
+     "importCount": {
+      "imported": 0,
+      "updated": 0,
+      "ignored": 0,
+      "deleted": 0
+     },
+     "conflicts": [
+      {
+       "objects": {
+        "args": "FxUid000003-[FxUid000012]"
+       },
+       "value": "Data set FxUid000003 not usable with org unit(s): `[FxUid000012]`",
+       "errorCode": "E8022",
+       "indexes": [
+        0,
+        1,
+        2
+       ]
+      }
+     ],
+     "rejectedIndexes": [
+      0,
+      1,
+      2
+     ],
+     "dataSetComplete": "false",
+     "responseType": "ImportSummary"
+    }
+   }
+  },
+  "v2_43_element_outside_set_refuses_all": {
+   "httpStatus": 409,
+   "body": {
+    "httpStatus": "Conflict",
+    "httpStatusCode": 409,
+    "status": "ERROR",
+    "message": "An error occurred, please check import summary.",
+    "response": {
+     "status": "ERROR",
+     "importOptions": {
+      "idSchemes": {},
+      "atomic": false,
+      "dryRun": true,
+      "async": false,
+      "importStrategy": "CREATE_AND_UPDATE",
+      "mergeMode": "REPLACE",
+      "reportMode": "FULL",
+      "skipExistingCheck": false,
+      "sharing": false,
+      "skipNotifications": false,
+      "skipAudit": false,
+      "datasetAllowsPeriods": false,
+      "strictPeriods": false,
+      "strictDataElements": false,
+      "strictCategoryOptionCombos": false,
+      "strictAttributeOptionCombos": false,
+      "strictOrganisationUnits": false,
+      "strictDataSetApproval": false,
+      "strictDataSetLocking": false,
+      "strictDataSetInputPeriods": false,
+      "requireCategoryOptionCombo": false,
+      "requireAttributeOptionCombo": false,
+      "skipPatternValidation": false,
+      "ignoreEmptyCollection": false,
+      "force": false,
+      "firstRowIsHeader": true,
+      "skipLastUpdated": false,
+      "mergeDataValues": false,
+      "skipCache": false
+     },
+     "importCount": {
+      "imported": 0,
+      "updated": 0,
+      "ignored": 0,
+      "deleted": 0
+     },
+     "conflicts": [
+      {
+       "objects": {
+        "args": "FxUid000003-[FxUid000013]"
+       },
+       "value": "Data set FxUid000003 not usable with data element(s): `[FxUid000013]`",
+       "errorCode": "E8020",
+       "indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+       ]
+      }
+     ],
+     "rejectedIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ],
+     "dataSetComplete": "false",
+     "responseType": "ImportSummary"
+    }
+   }
+  },
+  "v2_43_attribute_option_missing": {
+   "httpStatus": 409,
+   "body": {
+    "httpStatus": "Conflict",
+    "httpStatusCode": 409,
+    "status": "ERROR",
+    "message": "An error occurred, please check import summary.",
+    "response": {
+     "status": "ERROR",
+     "importOptions": {
+      "idSchemes": {},
+      "atomic": false,
+      "dryRun": true,
+      "async": false,
+      "importStrategy": "CREATE_AND_UPDATE",
+      "mergeMode": "REPLACE",
+      "reportMode": "FULL",
+      "skipExistingCheck": false,
+      "sharing": false,
+      "skipNotifications": false,
+      "skipAudit": false,
+      "datasetAllowsPeriods": false,
+      "strictPeriods": false,
+      "strictDataElements": false,
+      "strictCategoryOptionCombos": false,
+      "strictAttributeOptionCombos": false,
+      "strictOrganisationUnits": false,
+      "strictDataSetApproval": false,
+      "strictDataSetLocking": false,
+      "strictDataSetInputPeriods": false,
+      "requireCategoryOptionCombo": false,
+      "requireAttributeOptionCombo": false,
+      "skipPatternValidation": false,
+      "ignoreEmptyCollection": false,
+      "force": false,
+      "firstRowIsHeader": true,
+      "skipLastUpdated": false,
+      "mergeDataValues": false,
+      "skipCache": false
+     },
+     "importCount": {
+      "imported": 0,
+      "updated": 0,
+      "ignored": 0,
+      "deleted": 0
+     },
+     "conflicts": [
+      {
+       "objects": {
+        "args": "FxUid000014-[HllvX50cXC0]"
+       },
+       "value": "Data set FxUid000014 not usable with attribute option combo(s): `[HllvX50cXC0]`",
+       "errorCode": "E8023",
+       "indexes": [
+        0
+       ]
+      }
+     ],
+     "rejectedIndexes": [
+      0
+     ],
+     "dataSetComplete": "false",
+     "responseType": "ImportSummary"
+    }
+   }
+  },
+  "v2_43_one_value_refused": {
+   "httpStatus": 200,
+   "body": {
+    "httpStatus": "OK",
+    "httpStatusCode": 200,
+    "status": "WARNING",
+    "message": "Import completed with warnings, please check import summary.",
+    "response": {
+     "status": "WARNING",
+     "importOptions": {
+      "idSchemes": {},
+      "atomic": false,
+      "dryRun": true,
+      "async": false,
+      "importStrategy": "CREATE_AND_UPDATE",
+      "mergeMode": "REPLACE",
+      "reportMode": "FULL",
+      "skipExistingCheck": false,
+      "sharing": false,
+      "skipNotifications": false,
+      "skipAudit": false,
+      "datasetAllowsPeriods": false,
+      "strictPeriods": false,
+      "strictDataElements": false,
+      "strictCategoryOptionCombos": false,
+      "strictAttributeOptionCombos": false,
+      "strictOrganisationUnits": false,
+      "strictDataSetApproval": false,
+      "strictDataSetLocking": false,
+      "strictDataSetInputPeriods": false,
+      "requireCategoryOptionCombo": false,
+      "requireAttributeOptionCombo": false,
+      "skipPatternValidation": false,
+      "ignoreEmptyCollection": false,
+      "force": false,
+      "firstRowIsHeader": true,
+      "skipLastUpdated": false,
+      "mergeDataValues": false,
+      "skipCache": false
+     },
+     "importCount": {
+      "imported": 0,
+      "updated": 1,
+      "ignored": 1,
+      "deleted": 0
+     },
+     "conflicts": [
+      {
+       "objects": {
+        "args": "1-87.5-INTEGER_ZERO_OR_POSITIVE-value_not_zero_or_positive_integer"
+       },
+       "value": "Value #1 value `87.5` is no valid INTEGER_ZERO_OR_POSITIVE: value_not_zero_or_positive_integer",
+       "errorCode": "E8122",
+       "indexes": [
+        1
+       ]
+      }
+     ],
+     "rejectedIndexes": [
+      1
+     ],
+     "dataSetComplete": "false",
+     "responseType": "ImportSummary"
+    }
+   }
+  },
+  "v2_43_success": {
+   "httpStatus": 200,
+   "body": {
+    "httpStatus": "OK",
+    "httpStatusCode": 200,
+    "status": "OK",
+    "message": "Import was successful.",
+    "response": {
+     "status": "SUCCESS",
+     "importOptions": {
+      "idSchemes": {},
+      "atomic": false,
+      "dryRun": true,
+      "async": false,
+      "importStrategy": "CREATE_AND_UPDATE",
+      "mergeMode": "REPLACE",
+      "reportMode": "FULL",
+      "skipExistingCheck": false,
+      "sharing": false,
+      "skipNotifications": false,
+      "skipAudit": false,
+      "datasetAllowsPeriods": false,
+      "strictPeriods": false,
+      "strictDataElements": false,
+      "strictCategoryOptionCombos": false,
+      "strictAttributeOptionCombos": false,
+      "strictOrganisationUnits": false,
+      "strictDataSetApproval": false,
+      "strictDataSetLocking": false,
+      "strictDataSetInputPeriods": false,
+      "requireCategoryOptionCombo": false,
+      "requireAttributeOptionCombo": false,
+      "skipPatternValidation": false,
+      "ignoreEmptyCollection": false,
+      "force": false,
+      "firstRowIsHeader": true,
+      "skipLastUpdated": false,
+      "mergeDataValues": false,
+      "skipCache": false
+     },
+     "importCount": {
+      "imported": 0,
+      "updated": 3,
+      "ignored": 0,
+      "deleted": 0
+     },
+     "conflicts": [],
+     "rejectedIndexes": [],
+     "dataSetComplete": "false",
+     "responseType": "ImportSummary"
+    }
+   }
+  }
+ }
+}
