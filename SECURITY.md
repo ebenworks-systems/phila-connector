@@ -2,8 +2,11 @@
 
 ## Reporting a vulnerability
 
-Report it privately by email to security@ebenworks.co. The company's disclosure policy is at
-https://ebenworks.co/security.
+Report it privately, by either route:
+
+- GitHub's private vulnerability reporting: the **Report a vulnerability** button on this repository's
+  [Security tab](https://github.com/ebenworks-systems/phila-connector/security/advisories/new).
+- Email to security@ebenworks.co. The company's disclosure policy is at https://ebenworks.co/security.
 
 Please do not open a public issue for anything that could expose a health record or a credential. Test with the
 synthetic records in `fixtures/` or your own made-up data, never a real patient's record. You will have a first reply
