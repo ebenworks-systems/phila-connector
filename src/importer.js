@@ -475,7 +475,7 @@
     { id: 'note', label: 'Note', type: 'text', syn: ['note', 'notes', 'comment', 'comments', 'remarks', 'remark', 'observacoes'] }
   ];
 
-  /* The two registers read in this release, keyed by PhilaProgrammes field id.
+  /* The ten registers, keyed by PhilaProgrammes field id.
    * The field's own definition (type, options, range) comes from PhilaProgrammes,
    * so the importer can never disagree with the register screen. */
   var REGISTER_HINTS = {
@@ -514,9 +514,130 @@
         birthPlan: { syn: ['birth plan', 'place of delivery', 'delivery plan', 'planned place of delivery'] },
         outcome: { syn: ['pregnancy outcome', 'delivery outcome'], soft: ['outcome'] }
       }
+    },
+    /* The eight registers added on 4 December 2026 (CMS-2, HPMS-3). A word two registers share
+     * ("regimen", "weight", "date diagnosed", "treatment") is a soft synonym, so it counts only in a
+     * file whose other columns have shown which register it is. A register's own date of birth is
+     * not a column: the patient's date of birth fills it (fromTable). */
+    tb: {
+      signals: ['tb number', 'tb no', 'tb reg no', 'tb register number', 'unit tb number', 'district tb number', 'tb treatment number', 'tb registration number'],
+      fields: {
+        tbStatus: { syn: ['tb status', 'status tb'], soft: ['status'] },
+        treatStart: { syn: ['treatment start', 'treatment start date', 'date treatment started', 'date started treatment', 'tb treatment start',
+          'date of treatment start', 'start of treatment', 'date started on treatment', 'tb treatment start date'], soft: ['start date', 'date started'] },
+        regimen: { syn: ['tb regimen', 'anti tb regimen', 'tb treatment regimen'], soft: ['regimen', 'treatment regimen'] },
+        sputumBaseline: { syn: ['sputum baseline', 'baseline sputum', 'sputum month 0', 'sputum 0', 'smear baseline', 'sputum smear baseline',
+          'initial sputum', 'sputum at diagnosis', 'baseline smear'] },
+        sputumM2: { syn: ['sputum month 2', 'sputum m2', 'month 2 sputum', 'sputum 2 months', 'smear month 2', 'sputum at 2 months', '2 month sputum'] },
+        sputumM5: { syn: ['sputum month 5', 'sputum m5', 'month 5 sputum', 'sputum 5 months', 'smear month 5', 'sputum at 5 months', '5 month sputum'] },
+        dotSupporter: { syn: ['treatment supporter', 'dot supporter', 'dots supporter', 'treatment supporter name', 'name of treatment supporter',
+          'dot supporter name', '~supporter'] },
+        outcome: { syn: ['treatment outcome', 'tb outcome', 'tb treatment outcome', 'outcome of treatment'], soft: ['outcome'] }
+      }
+    },
+    epi: {
+      signals: ['child health card no', 'child health card number', 'road to health card', 'rthc number', 'immunisation number',
+        'immunization number', 'epi number', 'epi no', 'vaccination card number'],
+      fields: {
+        cardNo: { syn: ['child health card no', 'child health card number', 'card no', 'card number', 'road to health card', 'rthc no',
+          'rthc number', 'child card number', 'vaccination card number', 'immunisation card number', 'immunization card number'] },
+        doses: { syn: ['doses given', 'vaccines given', 'immunisations given', 'immunizations given', 'antigens given', 'vaccinations given',
+          'vaccines received', 'doses received'], soft: ['doses', 'vaccines', 'antigens', 'vaccinations'] },
+        muac: { soft: ['muac', 'muac cm'] },
+        weight: { soft: ['weight', 'weight kg', 'wt', '~weight'] }
+      }
+    },
+    htn: {
+      signals: ['htn number', 'hypertension number', 'htn no', 'hypertension register number'],
+      fields: {
+        dxDate: { syn: ['date diagnosed hypertension', 'htn diagnosis date', 'hypertension diagnosis date', 'date of htn diagnosis',
+          'date hypertension diagnosed'], soft: ['date diagnosed', 'diagnosis date', 'date of diagnosis'] },
+        meds: { syn: ['antihypertensive', 'antihypertensives', 'bp medication', 'htn medication', 'hypertension medication',
+          'antihypertensive medication'], soft: ['medication', 'current medication', 'meds', 'drugs', 'treatment'] },
+        lastBpDate: { syn: ['bp date', 'date of bp', 'last bp date', 'blood pressure date', 'date bp taken', 'date of last bp'] },
+        lastSys: { syn: ['systolic', 'sbp', 'systolic bp', 'systolic blood pressure', 'bp systolic', 'sys', 'last systolic'] },
+        lastDia: { syn: ['diastolic', 'dbp', 'diastolic bp', 'diastolic blood pressure', 'bp diastolic', 'dia', 'last diastolic'] },
+        adherence: { soft: ['adherence', '~adherence'] }
+      }
+    },
+    dm: {
+      signals: ['diabetes number', 'dm number', 'diabetic number', 'diabetes register number'],
+      fields: {
+        dxDate: { syn: ['date diagnosed diabetes', 'dm diagnosis date', 'diabetes diagnosis date', 'date of diabetes diagnosis',
+          'date diabetes diagnosed'], soft: ['date diagnosed', 'diagnosis date', 'date of diagnosis'] },
+        dmType: { syn: ['diabetes type', 'type of diabetes', 'dm type', 'diabetic type'], soft: ['type'] },
+        meds: { syn: ['diabetes medication', 'dm medication', 'antidiabetic', 'antidiabetics', 'oral hypoglycaemic', 'insulin regimen'],
+          soft: ['medication', 'current medication', 'meds', 'drugs', 'treatment'] },
+        lastGlucoseDate: { syn: ['glucose date', 'date of glucose', 'blood sugar date', 'rbs date', 'fbs date', 'last glucose date', 'date of last glucose'] },
+        lastGlucose: { syn: ['glucose', 'blood glucose', 'blood sugar', 'rbs', 'fbs', 'random blood sugar', 'fasting blood sugar', 'last glucose',
+          'glucose mmol l', 'rbg', 'fbg', 'last blood sugar'] },
+        hba1c: { syn: ['hba1c', '~hba1c', 'a1c', 'glycated haemoglobin', 'glycated hemoglobin'] },
+        footCheck: { syn: ['foot check', 'foot exam', 'foot examination', 'last foot check', 'date of foot exam', 'foot check date'] },
+        eyeCheck: { syn: ['eye check', 'eye exam', 'eye examination', 'retinal exam', 'fundoscopy', 'last eye check', 'eye check date',
+          'retinopathy screening'] }
+      }
+    },
+    fp: {
+      signals: ['fp number', 'family planning number', 'fp no', 'fp client number', 'family planning client number'],
+      fields: {
+        method: { syn: ['fp method', 'family planning method', 'contraceptive method', 'method of contraception', 'contraceptive', 'contraception',
+          'current method', 'method used', 'current fp method'], soft: ['method'] },
+        startDate: { syn: ['date started method', 'method start date', 'date of last injection', 'last injection date', 'date of last dose',
+          'depo date', 'date inserted', 'insertion date', 'date method started'], soft: ['start date', 'date started', 'last dose'] },
+        expiry: { syn: ['implant expiry', 'iud expiry', 'removal date', 'date due for removal', 'implant removal date', 'implant expiry date'],
+          soft: ['expiry', 'expiry date', 'due for removal'] },
+        counselled: { syn: ['counselled', 'counseled', 'counselling given', 'counseling given', 'counselled on options', 'fp counselling'],
+          soft: ['counselling', 'counseling'] }
+      }
+    },
+    mh: {
+      signals: ['mental health number', 'mh number', 'mhgap number', 'mental health register number'],
+      fields: {
+        phq2: { syn: ['phq2', 'phq 2', 'phq 2 score', 'phq2 score'] },
+        phq9: { syn: ['phq9', 'phq 9', 'phq 9 score', 'phq9 score'] },
+        condition: { syn: ['mental health condition', 'mh condition', 'mh diagnosis', 'mental health diagnosis', 'priority condition'],
+          soft: ['condition', 'diagnosis'] },
+        treatment: { syn: ['mh treatment', 'mental health treatment', 'treatment support', 'treatment and support'],
+          soft: ['treatment', 'support', 'management'] },
+        lastReview: { syn: ['last review', 'review date', 'date of last review', 'last review date', 'date reviewed'] },
+        riskOfHarm: { syn: ['risk of self harm', 'self harm risk', 'suicide risk', 'suicidal', 'risk of harm', 'self harm', 'suicidal thoughts'] }
+      }
+    },
+    nutrition: {
+      signals: ['otp number', 'sfp number', 'nutrition number', 'cmam number', 'otp no', 'sfp no'],
+      fields: {
+        lastMeasureDate: { syn: ['date measured', 'measurement date', 'date of measurement', 'last measured', 'last measured date', 'date weighed'] },
+        muac: { syn: ['muac', '~muac', 'muac cm', 'mid upper arm circumference', 'arm circumference'] },
+        oedema: { syn: ['oedema', 'edema', 'bilateral oedema', 'bilateral edema', 'bilateral pitting oedema', 'pitting oedema', 'swelling of both feet'] },
+        weight: { soft: ['weight', 'weight kg', 'wt', '~weight'] },
+        feedingProgramme: { syn: ['feeding programme', 'feeding program', 'nutrition programme', 'nutrition program', 'cmam programme',
+          'admission type', 'programme enrolled'], soft: ['programme', 'program'] },
+        vitaminADate: { syn: ['vitamin a date', 'vit a date', 'date of vitamin a', 'last vitamin a', 'vitamin a given date', 'vita date',
+          'date vitamin a given'] }
+      }
+    },
+    cervix: {
+      signals: ['cervical cancer screening number', 'ccs number', 'via number', 'cervical screening number'],
+      fields: {
+        hivPositive: { syn: ['living with hiv', 'hiv positive', 'plhiv'], soft: ['hiv status', 'hiv', 'hiv result'] },
+        screenDate: { syn: ['screening date', 'date screened', 'date of screening', 'last screened', 'last screening date', 'via date', 'pap date',
+          'hpv test date'] },
+        screenTest: { syn: ['screening test', 'screening method', 'type of screening test', 'screening type', 'method of screening'],
+          soft: ['test', 'method', 'test type', 'type of test'] },
+        screenResult: { syn: ['screening result', 'via result', 'hpv result', 'pap result', 'cytology result', 'result of screening'],
+          soft: ['result'] },
+        treatment: { syn: ['cervical treatment', 'precancer treatment', 'treatment given', 'treatment provided', 'precancer treatment given'],
+          soft: ['treatment', 'treatment type'] },
+        treatDate: { syn: ['treatment date', 'date treated', 'date of treatment', 'treated date'] }
+      }
     }
   };
-  var REGISTER_IDS = ['hiv', 'anc'];
+  var REGISTER_IDS = ['hiv', 'anc', 'tb', 'epi', 'htn', 'dm', 'fp', 'mh', 'nutrition', 'cervix'];
+  /* The registers whose own date of birth the patient's fills, and the ones kept for women. */
+  var REGISTER_DOB = { epi: true, nutrition: true, cervix: true };
+  var REGISTER_FEMALE = { anc: true, cervix: true };
+  /* Register dates that are in the future by their nature (a refill due, an implant's expiry); every other register date is refused when it is. */
+  var FUTURE_DATES = { 'hiv.nextRefill': true, 'fp.expiry': true };
   var EDD_DEF = { id: 'edd', label: 'Expected delivery date (sets the LMP)', type: 'date' };
 
   /* Typed words for a register's choices, beyond the option text itself. */
@@ -534,7 +655,49 @@
     'hiv.regimen': { 'TLD (TDF/3TC/DTG)': ['tld', 'tdf 3tc dtg', 'tdf3tcdtg'], 'TAF/FTC/DTG': ['taf ftc dtg', 'taf'],
       'ABC/3TC/DTG': ['abc 3tc dtg'], 'AZT/3TC/DTG': ['azt 3tc dtg'], 'Second-line / other': ['second line', '2nd line', 'other'] },
     'anc.outcome': { 'Live birth': ['live birth', 'lb', 'alive', 'delivered', 'live'], Stillbirth: ['stillbirth', 'still birth', 'sb', 'fsb', 'msb'],
-      Miscarriage: ['miscarriage', 'abortion', 'ab', 'pregnancy loss'], 'Referred for delivery': ['referred', 'referred for delivery', 'transferred out'] }
+      Miscarriage: ['miscarriage', 'abortion', 'ab', 'pregnancy loss'], 'Referred for delivery': ['referred', 'referred for delivery', 'transferred out'] },
+    'tb.tbStatus': { 'Presumptive (screened positive)': ['presumptive', 'presumed', 'suspect', 'suspected', 'screened positive', 'presumptive tb'],
+      'On treatment': ['on treatment', 'on tx', 'on rx', 'current', 'active', 'started', 'on tb treatment'],
+      'Treatment completed': ['completed', 'treatment completed', 'complete', 'done'], 'Not on treatment': ['not on treatment', 'no', 'none', 'not started'] },
+    'tb.regimen': { '2HRZE/4HR (6 months)': ['2hrze 4hr', '2rhze 4rh', 'hrze', 'rhze', '6 months', '6 month', 'standard', 'category 1', 'cat 1', 'cat i'],
+      '2HPMZ/2HPM (4 months)': ['2hpmz 2hpm', 'hpmz', '4 months', '4 month'],
+      'Paediatric 2HRZ(E)/4HR': ['paediatric', 'pediatric', 'paeds', 'peds', 'child', '2hrz 4hr', '2rhz 4rh', '2hrze 4hr paediatric'],
+      'MDR / RR-TB regimen': ['mdr', 'rr tb', 'rr', 'dr tb', 'drtb', 'xdr', 'bpalm', 'bpal', 'mdr tb', 'mdr rr tb'], Other: ['other'] },
+    'tb.sputumBaseline': { Positive: POS.concat(['scanty', 'afb positive', 'mtb detected', 'smear positive']),
+      Negative: NEG.concat(['afb negative', 'mtb not detected', 'smear negative']), 'Not done': NOT_DONE },
+    'tb.sputumM2': { Positive: POS.concat(['scanty', 'afb positive', 'smear positive']), Negative: NEG.concat(['afb negative', 'smear negative']), 'Not done': NOT_DONE },
+    'tb.sputumM5': { Positive: POS.concat(['scanty', 'afb positive', 'smear positive']), Negative: NEG.concat(['afb negative', 'smear negative']), 'Not done': NOT_DONE },
+    'tb.outcome': { Cured: ['cured', 'c'], 'Treatment completed': ['completed', 'treatment completed', 'tc', 'complete'],
+      'Lost to follow-up': ['lost to follow up', 'ltfu', 'ltf', 'defaulted', 'defaulter', 'default', 'lost'],
+      'Treatment failed': ['failed', 'treatment failed', 'failure', 'tf'], Died: ['died', 'dead', 'death', 'd'],
+      'Transferred out': ['transferred out', 'to', 'transfer out', 'transferred', 'tout'] },
+    'htn.adherence': { Good: ['good', 'g', '95', '95%', 'excellent'], 'Missed some doses': ['fair', 'f', 'missed', 'missed doses', 'some missed'],
+      'Poor / interrupted': ['poor', 'interrupted', 'defaulted', 'defaulter', 'stopped'] },
+    'dm.dmType': { 'Type 1': ['type 1', 't1', 't1dm', '1', 'iddm', 'type i'], 'Type 2': ['type 2', 't2', 't2dm', '2', 'niddm', 'type ii'],
+      Gestational: ['gestational', 'gdm', 'g'] },
+    'fp.method': { None: ['none', 'no method', 'nil', 'n'],
+      'Oral pill': ['pill', 'pills', 'oral', 'ocp', 'coc', 'pop', 'oral contraceptive', 'oral contraceptives', 'microgynon', 'combined pill', 'mini pill'],
+      'Injectable (DMPA)': ['injectable', 'injection', 'dmpa', 'depo', 'depo provera', 'sayana', 'sayana press', 'dmpa sc', 'dmpa im', 'inj', 'noristerat'],
+      Implant: ['implant', 'jadelle', 'implanon', 'nexplanon', 'norplant'], IUD: ['iud', 'iucd', 'copper t', 'coil', 'loop', 'lng ius'],
+      'Condoms only': ['condom', 'condoms', 'male condom', 'female condom', 'condoms only'],
+      Sterilisation: ['sterilisation', 'sterilization', 'btl', 'tubal ligation', 'vasectomy', 'tl'], Other: ['other', 'lam', 'natural', 'calendar'] },
+    'mh.condition': { Depression: ['depression', 'dep', 'mdd', 'depressive'], Anxiety: ['anxiety', 'gad', 'anxious'],
+      Epilepsy: ['epilepsy', 'seizures', 'seizure disorder', 'fits', 'convulsions'], Psychosis: ['psychosis', 'schizophrenia', 'psychotic'],
+      'Substance use': ['substance use', 'alcohol', 'alcohol use', 'drugs', 'substance abuse', 'drug use', 'sud'], Other: ['other'] },
+    'nutrition.feedingProgramme': { None: ['none', 'no', 'nil', 'n'],
+      'Supplementary feeding': ['supplementary feeding', 'sfp', 'tsfp', 'supplementary', 'mam'],
+      'Outpatient therapeutic care': ['outpatient therapeutic care', 'otp', 'outpatient', 'rutf', 'sam outpatient'],
+      'Inpatient care': ['inpatient', 'inpatient care', 'stabilisation centre', 'stabilization center', 'itp', 'sc'] },
+    'cervix.hivPositive': { 'Not known': ['not known', 'unknown', 'nk', 'u', 'not tested', 'unk'], No: NEG, Yes: POS.concat(['plhiv', 'hiv positive']) },
+    'cervix.screenTest': { 'HPV DNA test': ['hpv', 'hpv dna', 'hpv test', 'carehpv', 'xpert hpv', 'hpv dna test'],
+      'VIA (visual inspection with acetic acid)': ['via', 'visual inspection', 'viac', 'vili', 'via vili'],
+      'Cytology (Pap smear)': ['pap', 'pap smear', 'cytology', 'lbc', 'smear'] },
+    'cervix.screenResult': { Negative: NEG.concat(['via negative', 'normal', 'hpv negative', 'nad']), Positive: POS.concat(['via positive', 'abnormal', 'hpv positive']),
+      'Suspected cancer': ['suspected cancer', 'suspect cancer', 'suspicious', 'suspected', 'sc', 'suspicious for cancer'],
+      'Not adequate': ['not adequate', 'inadequate', 'unsatisfactory', 'invalid', 'error'] },
+    'cervix.treatment': { 'None yet': ['none', 'none yet', 'no', 'not treated', 'nil', 'n'],
+      'Ablation (cryotherapy or thermal)': ['ablation', 'cryotherapy', 'cryo', 'thermal ablation', 'thermal coagulation', 'thermocoagulation', 'ta'],
+      LEEP: ['leep', 'lletz', 'excision'], 'Referred for treatment': ['referred', 'referral', 'referred for treatment', 'ref'] }
   };
 
   function readChoice(value, options, words) {
@@ -580,14 +743,77 @@
           out.push({ id: 'anc.edd', label: EDD_DEF.label, group: 'anc', groupLabel: def.label, type: 'date' });
         }
       });
+      // An immunisation register keeps a column for each dose: one target per dose of the schedule.
+      if (pid === 'epi') {
+        doseList(p, opts && opts.country).forEach(function (d) {
+          out.push({ id: 'epi.dose.' + d.code, label: d.label + ' (dose given)', group: 'epi', groupLabel: def.label, type: 'dose', dose: d.code });
+        });
+      }
     });
     return out;
+  }
+
+  /* The immunisation schedule's doses, for the columns of an immunisation register and the
+   * list column ("BCG, OPV 0, Penta 1"). Each dose's header words come from its name in the
+   * schedule and from its code, with the other names clinics write (pentavalent, pneumococcal,
+   * measles). Kept in DOSE_SYN by code, so the header scoring can read them. */
+  var DOSE_ALIAS = {
+    opv: ['opv', 'polio', 'bopv'], ipv: ['ipv'], penta: ['penta', 'pentavalent', 'dpt hepb hib', 'dtp hepb hib', 'dpt'],
+    hexa: ['hexa', 'hexavalent', 'dtap ipv hib hepb'], pcv: ['pcv', 'pneumococcal', 'pneumo'], rota: ['rota', 'rotavirus'],
+    mr: ['mr', 'measles rubella', 'measles', 'mcv'], measles: ['measles', 'measles rubella', 'mr', 'mcv'], hpv: ['hpv'],
+    hepb: ['hepb', 'hep b', 'hepatitis b'], bcg: ['bcg']
+  };
+  var DOSE_SYN = {};
+  function doseWords(code, label) {
+    var out = [], m = /^([a-z]+)(\d*)$/.exec(code), n = m ? m[2] : '';
+    function add(w) { w = norm(w); if (w && out.indexOf(w) < 0 && out.indexOf('~' + w) < 0) out.push(w.indexOf(' ') < 0 ? '~' + w : w); }
+    add(label);
+    add(code);
+    if (m && n) add(m[1] + ' ' + n);
+    if (m && DOSE_ALIAS[m[1]]) DOSE_ALIAS[m[1]].forEach(function (a) { if (n) { add(a + ' ' + n); add(a + n); } else add(a); });
+    // A booster's code ends in b (dptb, opvb): "DPT booster", "OPV booster".
+    var b = /^([a-z]+?)b$/.exec(code);
+    if (b && !n) add(b[1] + ' booster');
+    return out;
+  }
+  function doseList(p, country) {
+    var sched = p && typeof p.epiSchedule === 'function' ? p.epiSchedule(country) : null;
+    var out = [], seen = {};
+    arr(sched && sched.visits).forEach(function (v) {
+      arr(v && v.doses).forEach(function (d) {
+        var code = d && str(d[0]);
+        if (!code || seen[code]) return;
+        seen[code] = true;
+        DOSE_SYN[code] = doseWords(code, d[1] || code);
+        out.push({ code: code, label: str(d[1]) || code });
+      });
+    });
+    return out;
+  }
+  /** The dose codes a cell lists ("BCG, OPV 0; Penta 1"), and the words that matched none. */
+  function readDoseList(raw, codes) {
+    var found = [], unknown = [];
+    String(raw).split(/[,;\/|+\n]+/).forEach(function (tok) {
+      var n = norm(tok);
+      if (!n) return;
+      var hit = '';
+      for (var i = 0; i < codes.length && !hit; i++) {
+        var words = DOSE_SYN[codes[i]] || [];
+        for (var k = 0; k < words.length; k++) {
+          var w = words[k].charAt(0) === '~' ? words[k].slice(1) : words[k];
+          if (w === n || w === n.replace(/ /g, '')) { hit = codes[i]; break; }
+        }
+      }
+      if (hit) { if (found.indexOf(hit) < 0) found.push(hit); } else unknown.push(tok.trim());
+    });
+    return { codes: found, unknown: unknown };
   }
 
   function synOf(id) {
     for (var i = 0; i < PATIENT_FIELDS.length; i++) if (PATIENT_FIELDS[i].id === id) return { syn: PATIENT_FIELDS[i].syn, soft: [] };
     var dot = id.indexOf('.');
     if (dot < 0) return null;
+    if (id.indexOf('epi.dose.') === 0) return DOSE_SYN[id.slice(9)] ? { syn: DOSE_SYN[id.slice(9)], soft: [], pid: 'epi' } : null;
     var reg = REGISTER_HINTS[id.slice(0, dot)];
     var h = reg && reg.fields[id.slice(dot + 1)];
     return h ? { syn: h.syn || [], soft: h.soft || [], pid: id.slice(0, dot) } : null;
@@ -615,18 +841,21 @@
     return best;
   }
 
-  /** Which registers the header row points at: any of their own field names, or their number column. */
-  function registerContext(normHeaders) {
-    var ctx = {};
-    REGISTER_IDS.forEach(function (pid) {
-      var reg = REGISTER_HINTS[pid];
-      normHeaders.forEach(function (h) {
-        if (reg.signals.indexOf(h) > -1) ctx[pid] = true;
-        for (var f in reg.fields) {
-          if (!has(reg.fields, f)) continue;
-          if (scoreHeader(h, pid + '.' + f, {}) >= 5) ctx[pid] = true;
-        }
+  /** Which registers the header row points at: their number column, or a column that names one of
+   *  their fields and no other register's. A word two registers share ("Adherence", "Regimen",
+   *  "Weight") points at neither; the file's other columns decide. */
+  function registerContext(normHeaders, tlist) {
+    var ctx = {}, all = {};
+    REGISTER_IDS.forEach(function (pid) { all[pid] = true; });
+    var regTargets = arr(tlist).filter(function (t) { return t.group !== 'patient'; });
+    normHeaders.forEach(function (h) {
+      REGISTER_IDS.forEach(function (pid) { if (REGISTER_HINTS[pid].signals.indexOf(h) > -1) ctx[pid] = true; });
+      var strong = {}, any = {}, nAny = 0;
+      regTargets.forEach(function (t) {
+        if (scoreHeader(h, t.id, {}, t.label) >= 5) strong[t.group] = true;
+        if (scoreHeader(h, t.id, all, t.label) >= 5 && !any[t.group]) { any[t.group] = true; nAny++; }
       });
+      if (nAny === 1) for (var pid in strong) if (has(strong, pid)) ctx[pid] = true;
     });
     return ctx;
   }
@@ -645,12 +874,16 @@
   function suggestMapping(table, opts) {
     var headers = arr(table && table.headers);
     var normed = headers.map(norm);
-    var ctx = registerContext(normed);
     var tlist = targets(opts);
+    var ctx = registerContext(normed, tlist);
+    var pointed = Object.keys(ctx).length > 0;
     var cand = [];
     normed.forEach(function (h, ci) {
       tlist.forEach(function (t) {
         var sc = scoreHeader(h, t.id, ctx, t.label);
+        // Once the file has shown which registers it holds, another register's field ranks below theirs:
+        // "Adherence" in a hypertension register is the hypertension register's.
+        if (sc > 0 && pointed && t.group !== 'patient' && !ctx[t.group]) sc = Math.max(0.5, sc - 3);
         if (sc > 0) cand.push({ ci: ci, id: t.id, sc: sc });
       });
     });
@@ -728,6 +961,7 @@
     var tindex = {};
     targets(o).forEach(function (t) { tindex[t.id] = t; });
     var cols = arr(mapping && mapping.columns).filter(function (c) { return c.field && tindex[c.field]; });
+    var doseCodes = Object.keys(tindex).filter(function (id) { return tindex[id].type === 'dose'; }).map(function (id) { return tindex[id].dose; });
     var orders = (o.dateOrder || (mapping && mapping.dateOrder)) || {};
     var drafts = [];
 
@@ -818,8 +1052,30 @@
           if (edd) state.__edd = edd;
           return;
         }
+        if (t.type === 'dose') {
+          // A column for one dose: a date, a tick or a yes says it was given; a no or a dash that it was not.
+          var given = readBool(raw);
+          if (given === null && /^[-–—]$/.test(raw)) given = false;
+          if (given === null && raw === '√') given = true;
+          if (given === null) {
+            var when = parseDate(raw, { order: orders[v[id].ci], now: now });
+            if (when && !when.error && when.iso <= todayLabel) given = true;
+          }
+          if (given === true) (state.__doses || (state.__doses = [])).push(t.dose);
+          else if (given === null) { warn(label + ' ' + quote(raw) + ' was not read as given or not given; kept in the note.'); d.notes.push(label + ' in the file: ' + raw); }
+          return;
+        }
+        if (t.type === 'doses') {
+          var listed = readDoseList(raw, doseCodes);
+          listed.codes.forEach(function (code) { (state.__doses || (state.__doses = [])).push(code); });
+          if (listed.unknown.length) {
+            warn(label + ': ' + listed.unknown.map(quote).join(', ') + ' ' + (listed.unknown.length === 1 ? 'is' : 'are') + ' not a dose of this schedule; kept in the note.');
+            d.notes.push(label + ' in the file: ' + raw);
+          }
+          return;
+        }
         if (t.type === 'date') {
-          var val = date(id, fid === 'nextRefill', label);
+          var val = date(id, !!FUTURE_DATES[id], label);
           if (val) state[fid] = val;
         } else if (t.type === 'number') {
           var low = fid === 'lastVl' && UNDETECTED.test(raw.toLowerCase().replace(/\s+/g, ' ').trim());
@@ -850,15 +1106,27 @@
         }
         delete progs.anc.__edd;
       }
+      if (progs.epi && progs.epi.__doses) {
+        // The doses given, once each, in the schedule's order.
+        var gotDose = {};
+        progs.epi.__doses.forEach(function (c) { gotDose[c] = true; });
+        var doses = doseCodes.filter(function (c) { return gotDose[c]; });
+        if (doses.length) progs.epi.doses = doses;
+        delete progs.epi.__doses;
+      }
       var any = false;
       for (var pid in progs) {
         if (!has(progs, pid)) continue;
-        if (Object.keys(progs[pid]).length) any = true; else delete progs[pid];
+        if (Object.keys(progs[pid]).length) {
+          any = true;
+          // The immunisation, nutrition and cervical registers keep the person's date of birth in their own entry.
+          if (REGISTER_DOB[pid] && enc.dob && !progs[pid].dob) progs[pid].dob = enc.dob;
+        } else delete progs[pid];
       }
       if (any) enc.programmes = progs;
-      // A woman on the antenatal register: filed as female when the file gives no sex,
-      // so the register's sex-specific schedules apply to her.
-      if (progs.anc && !enc.sex) enc.sex = 'Female';
+      // A woman on the antenatal or cervical screening register: filed as female when the file gives no
+      // sex, so the register's sex-specific schedules apply to her.
+      for (var fem in REGISTER_FEMALE) if (has(REGISTER_FEMALE, fem) && progs[fem] && !enc.sex) enc.sex = 'Female';
       drafts.push(d);
     });
     return drafts;
@@ -1170,12 +1438,26 @@
     return lines.join('\r\n') + '\r\n';
   }
 
+  /* Each register's own columns on its blank sheet: names the matcher reads straight back to the
+   * register's fields (tests/importer-registers.test.mjs holds every sheet to that). */
+  var TEMPLATE_COLUMNS = {
+    hiv: ['HIV status', 'ART start date', 'Current regimen', 'Last viral load', 'Viral load date', 'TPT', 'Next refill'],
+    anc: ['LMP', 'ANC contacts completed', 'Gravida', 'Para', 'HIV test in pregnancy', 'Syphilis test', 'Haemoglobin'],
+    tb: ['TB status', 'Treatment start date', 'TB regimen', 'Sputum baseline', 'Sputum month 2', 'Sputum month 5', 'Treatment supporter', 'Treatment outcome'],
+    epi: ['Child health card number', 'Doses given', 'Weight'],
+    htn: ['Date diagnosed', 'Current medication', 'Last BP date', 'Systolic', 'Diastolic', 'Adherence'],
+    dm: ['Date diagnosed', 'Diabetes type', 'Current medication', 'Last glucose date', 'Last glucose', 'HbA1c', 'Last foot check', 'Last eye check'],
+    fp: ['FP method', 'Date started method', 'Implant expiry', 'Counselled'],
+    mh: ['PHQ-2 score', 'PHQ-9 score', 'Mental health condition', 'Treatment and support', 'Last review', 'Risk of self-harm'],
+    nutrition: ['Date measured', 'MUAC', 'Bilateral oedema', 'Weight', 'Feeding programme', 'Vitamin A date'],
+    cervix: ['Living with HIV', 'Screening date', 'Screening test', 'Screening result', 'Treatment given', 'Treatment date']
+  };
+
   /** A blank sheet with the columns Phila reads, for a register that starts from scratch. */
   function templateCsv(register) {
     var cols = ['Full name', 'Sex', 'Date of birth', 'Age', 'Phone number', 'Village or address', 'National ID',
       'Number in your old register', 'Date of this record', 'Consent recorded', 'Note'];
-    if (register === 'hiv') cols = cols.concat(['HIV status', 'ART start date', 'Current regimen', 'Last viral load', 'Viral load date', 'TPT', 'Next refill']);
-    if (register === 'anc') cols = cols.concat(['LMP', 'ANC contacts completed', 'Gravida', 'Para', 'HIV test in pregnancy', 'Syphilis test', 'Haemoglobin']);
+    if (has(TEMPLATE_COLUMNS, register)) cols = cols.concat(TEMPLATE_COLUMNS[register]);
     return cols.map(csvCell).join(',') + '\r\n';
   }
 

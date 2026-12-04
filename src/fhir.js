@@ -857,7 +857,9 @@
   function isNationalId(id) {
     var typeCodes = codingsOf(id && id.type).map(function (c) { return String(c && c.code || ''); });
     if (typeCodes.some(function (c) { return c === 'NI' || /^NN[A-Z]{3}$/.test(c); })) return true;
-    return /national|omang|\bnid\b|\bnin\b|identity/i.test(String(id && id.system || ''));
+    // OpenMRS (FHIR2 module) names an identifier type only in type.text ("National ID"), with no code.
+    var NATIONAL = /national|omang|\bnid\b|\bnin\b|identity/i;
+    return NATIONAL.test(String(id && id.system || '')) || NATIONAL.test(String(id && id.type && id.type.text || ''));
   }
   var VACCINE_BY_DISPLAY = (function () {
     var out = Object.create(null), seen = Object.create(null);
@@ -892,13 +894,25 @@
 
   function applyPatient(d, p) {
     var e = d.enc;
+    var others = [];
     arrOf(p.identifier).forEach(function (id) {
       if (!id || !nonEmpty(id.value)) return;
       var v = id.value.trim();
       if (id.system === 'urn:phila:health-id') { if (!e.patientId) e.patientId = v; }
       else if (isNationalId(id)) { if (!e.nationalId) e.nationalId = v; }
-      else if (!e.sourceId) e.sourceId = v;
+      else others.push(id);
     });
+    // The old register number is the identifier the source marks official (OpenMRS marks its
+    // preferred identifier so), else the first other one.
+    var source = others.filter(function (id) { return id.use === 'official'; })[0] || others[0];
+    if (source && !e.sourceId) e.sourceId = source.value.trim();
+    // Phila has no death field: a person brought in is followed up like any patient (care gaps,
+    // reminders, calls), so a person the source records as deceased is kept out, with the reason.
+    if (p.deceasedBoolean === true || nonEmpty(p.deceasedDateTime)) {
+      d.errors.push('The source system records this person as deceased' +
+        (nonEmpty(p.deceasedDateTime) ? ' (' + p.deceasedDateTime.trim().slice(0, 10) + ')' : '') +
+        '; not brought in, so Phila does not list them for follow-up.');
+    }
     var name = humanName(p.name);
     if (name) e.name = name;
     if (pick(GENDER_TO_SEX, p.gender)) e.sex = pick(GENDER_TO_SEX, p.gender);

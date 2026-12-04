@@ -47,6 +47,9 @@
 import { createHash } from 'node:crypto';
 
 const DEFAULTS = { retries: 3, baseDelayMs: 500, timeoutMs: 20000, maxBytes: 64 * 1024 * 1024, pageSize: 250, maxPages: 400 };
+/* Reading past values: units per call (each is an orgUnit= in the address) and the most values one read keeps. */
+const UNIT_BATCH = 50;
+const MAX_VALUES_READ = 500000;
 
 export class Dhis2Error extends Error {
   /** Thrown whenever DHIS2 did not process the request (so a push can be queued and tried again).
@@ -293,13 +296,18 @@ export function createDhis2Client({ url, authorization, fetchImpl = globalThis.f
       })).map((d) => ({ id: str(d.id, 11), name: str(d.name), code: str(d.code, 60), periodType: str(d.periodType, 30),
         categoryCombo: d.categoryCombo && d.categoryCombo.id ? { id: str(d.categoryCombo.id, 11), name: str(d.categoryCombo.name) } : null,
         elements: (Array.isArray(d.dataSetElements) ? d.dataSetElements : []).map((x) => x && x.dataElement && str(x.dataElement.id, 11)).filter(Boolean) }));
+      // The combo's categories and each option combo's options too: an ADX file names a breakdown by its
+      // categories and options (the developer guide, "ADX Data values"), where a dataValueSet names the option combo.
+      const ids = (xs, n = 40) => (Array.isArray(xs) ? xs : []).filter((x) => x && x.id).slice(0, n).map((x) => str(x.id, 11));
       const dataElements = (await list('dataElements', {
-        fields: 'id,name,code,valueType,categoryCombo[id,name,categoryOptionCombos[id,name]]',
+        fields: 'id,name,code,valueType,categoryCombo[id,name,categories[id,categoryOptions[id]],categoryOptionCombos[id,name,categoryOptions[id]]]',
         filters: ['domainType:eq:AGGREGATE', ...(dataSet ? ['dataSetElements.dataSet.id:eq:' + dataSet] : [])],
       })).map((e) => ({ id: str(e.id, 11), name: str(e.name), code: str(e.code, 60), valueType: str(e.valueType, 40),
-        categoryCombo: e.categoryCombo ? { id: str(e.categoryCombo.id, 11), name: str(e.categoryCombo.name) } : null,
+        categoryCombo: e.categoryCombo ? { id: str(e.categoryCombo.id, 11), name: str(e.categoryCombo.name),
+          ...(Array.isArray(e.categoryCombo.categories) ? { categories: e.categoryCombo.categories.filter((c) => c && c.id).slice(0, 12)
+            .map((c) => ({ id: str(c.id, 11), options: ids(c.categoryOptions, 400) })) } : {}) } : null,
         categoryOptionCombos: (e.categoryCombo && Array.isArray(e.categoryCombo.categoryOptionCombos) ? e.categoryCombo.categoryOptionCombos : [])
-          .map((c) => ({ id: str(c.id, 11), name: str(c.name) })) }));
+          .map((c) => ({ id: str(c.id, 11), name: str(c.name), ...(Array.isArray(c.categoryOptions) ? { options: ids(c.categoryOptions) } : {}) })) }));
       const chosen = dataSet ? dataSets.find((d) => d.id === dataSet) : null;
       if (chosen) {
         const pulled = new Set(organisationUnits.map((u) => u.id));
@@ -314,6 +322,40 @@ export function createDhis2Client({ url, authorization, fetchImpl = globalThis.f
         })).map((c) => ({ id: str(c.id, 11), name: str(c.name) })) : [];
       }
       return { organisationUnits, dataSets, dataElements };
+    },
+
+    /** GET /api/dataValueSets: the values DHIS2 already holds, so a district can take in its earlier months
+     *  (DHRS-2, 4 Dec 2026). The parameters are the developer guide's ("Reading data values"): `dataSet`,
+     *  `period` (ISO, repeated; it takes precedence over a start and end date), `orgUnit` (repeated),
+     *  `children` and `attributeOptionCombo`. DHIS2 needs a data set, a period and a unit, so a call
+     *  without them is refused here rather than sent. Units are asked for in groups of `UNIT_BATCH`, so the
+     *  address stays short however many facilities a district maps. Answers `{ dataValues, calls }`, each
+     *  value cut to the fields a return needs; a value DHIS2 marks `deleted` is left out. */
+    async readDataValues({ dataSet = '', periods = [], orgUnits = [], children = false, attributeOptionCombo = '' } = {}) {
+      const uid = /^[A-Za-z][A-Za-z0-9]{10}$/;
+      if (!uid.test(String(dataSet))) throw new Dhis2Error('Choose the DHIS2 data set to read from first.');
+      const pe = [...new Set((Array.isArray(periods) ? periods : [periods]).map(String))].filter((p) => /^[0-9A-Za-z]{4,12}$/.test(p));
+      if (!pe.length) throw new Dhis2Error('Name at least one period to read.');
+      if (pe.length > 60) throw new Dhis2Error('Read at most 60 periods at a time.');
+      const units = [...new Set((Array.isArray(orgUnits) ? orgUnits : [orgUnits]).map(String))].filter((u) => uid.test(u));
+      if (!units.length) throw new Dhis2Error('Map at least one facility to a DHIS2 organisation unit first.');
+      const aoc = uid.test(String(attributeOptionCombo)) ? attributeOptionCombo : '';
+      const dataValues = [];
+      let calls = 0;
+      for (let i = 0; i < units.length; i += UNIT_BATCH) {
+        const { body } = await call('GET', '/dataValueSets', {
+          query: { dataSet, period: pe, orgUnit: units.slice(i, i + UNIT_BATCH), children: children ? 'true' : '', attributeOptionCombo: aoc },
+        });
+        calls += 1;
+        for (const v of Array.isArray(body && body.dataValues) ? body.dataValues : []) {
+          if (!v || typeof v !== 'object' || v.deleted === true) continue;
+          dataValues.push({ dataElement: str(v.dataElement, 11), period: str(v.period, 12), orgUnit: str(v.orgUnit, 11),
+            categoryOptionCombo: str(v.categoryOptionCombo, 11), attributeOptionCombo: str(v.attributeOptionCombo, 11),
+            value: str(v.value, 60), lastUpdated: str(v.lastUpdated, 40) });
+        }
+        if (dataValues.length > MAX_VALUES_READ) throw new Dhis2Error(`DHIS2 holds more than ${MAX_VALUES_READ} values for this request. Read fewer months at a time.`);
+      }
+      return { dataValues, calls };
     },
 
     /** POST /api/dataValueSets. DHIS2 answers 200 or, with conflicts, 409; both carry the summary. */

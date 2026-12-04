@@ -932,7 +932,9 @@ def is_national_id(ident):
     type_codes = [js_str(js_or(_and(c, "code"), "")) for c in codings_of(_and(ident, "type"))]
     if any(c == "NI" or _NN.fullmatch(c) for c in type_codes):
         return True
-    return _NATIONAL.search(js_str(js_or(_and(ident, "system"), ""))) is not None
+    # OpenMRS (FHIR2 module) names an identifier type only in type.text ("National ID"), with no code.
+    return (_NATIONAL.search(js_str(js_or(_and(ident, "system"), ""))) is not None
+            or _NATIONAL.search(js_str(js_or(_and(_and(ident, "type"), "text"), ""))) is not None)
 
 
 def _vaccine_by_display():
@@ -972,6 +974,7 @@ def quantity_value(r):
 
 def apply_patient(d, p):
     e = d["enc"]
+    others = []
     for ident in arr_of(get(p, "identifier")):
         if not truthy(ident) or not non_empty(get(ident, "value")):
             continue
@@ -982,8 +985,21 @@ def apply_patient(d, p):
         elif is_national_id(ident):
             if not truthy(e.get("nationalId", UNDEF)):
                 e["nationalId"] = v
-        elif not truthy(e.get("sourceId", UNDEF)):
-            e["sourceId"] = v
+        else:
+            others.append(ident)
+    # The old register number is the identifier the source marks official (OpenMRS marks its
+    # preferred identifier so), else the first other one.
+    official = [i for i in others if get(i, "use") == "official"]
+    source = official[0] if official else (others[0] if others else UNDEF)
+    if truthy(source) and not truthy(e.get("sourceId", UNDEF)):
+        e["sourceId"] = js_trim(get(source, "value"))
+    # Phila has no death field: a person brought in is followed up like any patient (care gaps,
+    # reminders, calls), so a person the source records as deceased is kept out, with the reason.
+    deceased_at = get(p, "deceasedDateTime")
+    if get(p, "deceasedBoolean") is True or non_empty(deceased_at):
+        d["errors"].append("The source system records this person as deceased"
+                           + (" (" + u16slice(js_trim(deceased_at), 0, 10) + ")" if non_empty(deceased_at) else "")
+                           + "; not brought in, so Phila does not list them for follow-up.")
     name = human_name(get(p, "name"))
     if name:
         e["name"] = name
