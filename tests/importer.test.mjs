@@ -338,7 +338,7 @@ test('built records: consent unknown unless the file says, a Health ID each, tag
   const [ana, rudo] = built;
   assert.deepEqual(ana.consent, { asked: false, given: false }, 'consent is never invented');
   assert.ok(validHealthId(ana.patientId), 'a new patient gets a valid Health ID');
-  assert.equal(ana.patientKey, 'ana sithole|gwanda');
+  assert.equal(ana.patientKey, 'p_' + ana.id.toLowerCase(), 'a person the file does not identify gets a key of their own, never one made from the name');
   assert.equal(ana.source, 'import');
   assert.equal(ana.visitType, 'import');
   assert.equal(ana.engineVersion, null);

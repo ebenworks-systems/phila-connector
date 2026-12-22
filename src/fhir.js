@@ -1128,7 +1128,11 @@
       var d = { n: out.records.length + 1, line: 0, label: '', enc: { answers: {} },
         errors: [], warnings: [], notes: [], episodes: [] };
       d.enc.id = 'fhir_' + deterministicUuid(scope + seed);
-      if (pItem) applyPatient(d, pItem.r);
+      if (pItem) {
+        // Which Patient of the source this is, so the importer keeps one person's visits together without reading names.
+        d.person = deterministicUuid(scope + seedOf(pItem));
+        applyPatient(d, pItem.r);
+      }
       out.records.push(d);
       return d;
     }

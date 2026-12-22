@@ -66,7 +66,8 @@
     },
     "errors": [],
     "warnings": [],
-    "notes": []
+    "notes": [],
+    "person": "4c032cb0-77cd-4282-988f-94836473a2fd"
    },
    {
     "n": 2,
@@ -107,7 +108,8 @@
     },
     "errors": [],
     "warnings": [],
-    "notes": []
+    "notes": [],
+    "person": "4c032cb0-77cd-4282-988f-94836473a2fd"
    },
    {
     "n": 3,
@@ -147,7 +149,8 @@
     },
     "errors": [],
     "warnings": [],
-    "notes": []
+    "notes": [],
+    "person": "735220e7-79fe-49f8-a9af-fc76fe113eb5"
    },
    {
     "n": 4,
@@ -178,7 +181,8 @@
     },
     "errors": [],
     "warnings": [],
-    "notes": []
+    "notes": [],
+    "person": "0f4bd3ea-04b7-469e-bef1-dcddf28f7e55"
    },
    {
     "n": 5,
@@ -211,7 +215,8 @@
     },
     "errors": [],
     "warnings": [],
-    "notes": []
+    "notes": [],
+    "person": "d9a6b211-5449-4228-bd8f-644045bfd2dd"
    },
    {
     "n": 6,
@@ -251,7 +256,8 @@
     "warnings": [],
     "notes": [
      "Hypertension closed in the source system."
-    ]
+    ],
+    "person": "9ae25445-58cd-4f60-970a-2480efb40fa5"
    }
   ],
   "skipped": {},
@@ -324,6 +330,7 @@
     "errors": [],
     "warnings": [],
     "notes": [],
+    "person": "4c032cb0-77cd-4282-988f-94836473a2fd",
     "matches": [],
     "action": "import"
    },
@@ -367,6 +374,7 @@
     "errors": [],
     "warnings": [],
     "notes": [],
+    "person": "4c032cb0-77cd-4282-988f-94836473a2fd",
     "matches": [
      {
       "reasons": [
@@ -426,6 +434,7 @@
     "errors": [],
     "warnings": [],
     "notes": [],
+    "person": "735220e7-79fe-49f8-a9af-fc76fe113eb5",
     "matches": [],
     "action": "import"
    },
@@ -461,6 +470,7 @@
      "The file records that consent was declined: kept without name, address, phone, date of birth or identifiers."
     ],
     "notes": [],
+    "person": "0f4bd3ea-04b7-469e-bef1-dcddf28f7e55",
     "matches": [],
     "action": "import"
    },
@@ -496,6 +506,7 @@
     "errors": [],
     "warnings": [],
     "notes": [],
+    "person": "d9a6b211-5449-4228-bd8f-644045bfd2dd",
     "matches": [],
     "action": "import"
    },
@@ -538,6 +549,7 @@
     "notes": [
      "Hypertension closed in the source system."
     ],
+    "person": "9ae25445-58cd-4f60-970a-2480efb40fa5",
     "matches": [],
     "action": "import"
    }
@@ -619,7 +631,7 @@
    },
    "suspectedConditions": [],
    "engineVersion": null,
-   "patientKey": "nomvula synthetic|ward 4, made-up district",
+   "patientKey": "p_4c032cb0-77cd-4282-988f-94836473a2fd",
    "updatedAt": "2026-11-27T10:00:00.000Z",
    "visitType": "import",
    "source": "import",
@@ -668,7 +680,7 @@
    "referral": false,
    "referralUrgency": "none",
    "engineVersion": null,
-   "patientKey": "tendai synthetic|ward 9, made-up district",
+   "patientKey": "p_735220e7-79fe-49f8-a9af-fc76fe113eb5",
    "updatedAt": "2026-11-27T10:00:00.000Z",
    "visitType": "import",
    "source": "import",
@@ -748,7 +760,7 @@
     "asked": false,
     "given": false
    },
-   "patientKey": "sipho synthetic|made-up village",
+   "patientKey": "p_d9a6b211-5449-4228-bd8f-644045bfd2dd",
    "updatedAt": "2026-11-27T10:00:00.000Z",
    "visitType": "import",
    "source": "import",
@@ -795,7 +807,7 @@
    "referral": false,
    "referralUrgency": "none",
    "engineVersion": null,
-   "patientKey": "chipo synthetic|ward 2, made-up district",
+   "patientKey": "p_9ae25445-58cd-4f60-970a-2480efb40fa5",
    "updatedAt": "2026-11-27T10:00:00.000Z",
    "visitType": "import",
    "source": "import",

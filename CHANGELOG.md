@@ -4,6 +4,12 @@ All notable changes to this project are listed here. The project follows [semant
 
 ## [Unreleased]
 
+### Changed
+
+- Import keeps visits together by the source's own Patient, never by name and village. The FHIR reader now says which
+  Patient of the source each record came from, and a person the file does not identify gets a `patientKey` of their
+  own, so two people with the same name stay two people.
+
 ## [0.1.0] - 2026-11-30
 
 The first public release of the connector that Phila Health Ecosystem runs on its phones, its sync server and its

@@ -1285,6 +1285,8 @@ def from_bundle(bundle, opts=UNDEF, trace=None):
              "errors": [], "warnings": [], "notes": [], "episodes": []}
         d["enc"]["id"] = "fhir_" + deterministic_uuid(scope + seed)
         if p_item is not None:
+            # Which Patient of the source this is, so the import keeps one person's visits together without reading names.
+            d["person"] = deterministic_uuid(scope + seed_of(p_item))
             apply_patient(d, p_item["r"])
             tr["entries"].setdefault(p_item["entry"], len(out["records"]))
         out["records"].append(d)
@@ -1790,8 +1792,9 @@ def build(preview, opts=None):
                     e["patientKey"] = who["patientKey"]
             if not truthy(e.get("patientId", UNDEF)) and o.get("issueIds") is not False and not anonymous(e.get("name", UNDEF)):
                 e["patientId"] = new_health_id()
+            # Never from the name (EBE-24538): the source's own Patient when it has one, else the record stands alone.
             if not truthy(e.get("patientKey", UNDEF)) and not anonymous(e.get("name", UNDEF)):
-                e["patientKey"] = js_trim(js_str(e["name"])).lower() + "|" + js_trim(js_str(js_or(e.get("area", UNDEF), ""))).lower()
+                e["patientKey"] = "p_" + js_str(js_or(r.get("person"), e["id"])).lower()
         if not truthy(e.get("capturedAt", UNDEF)):
             e["capturedAt"] = stamp
         e["updatedAt"] = stamp

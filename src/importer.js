@@ -1371,7 +1371,8 @@
           else if (who && who.patientKey) e.patientKey = who.patientKey;
         }
         if (!e.patientId && o.issueIds !== false && !anonymous(e.name)) e.patientId = hid.newHealthId();
-        if (!e.patientKey && !anonymous(e.name)) e.patientKey = String(e.name).trim().toLowerCase() + '|' + String(e.area || '').trim().toLowerCase();
+        // Never from the name: r.person is the source's own patient (a FHIR Patient), else the record stands alone.
+        if (!e.patientKey && !anonymous(e.name)) e.patientKey = 'p_' + String(r.person || e.id).toLowerCase();
       }
       if (!e.capturedAt) e.capturedAt = stamp;
       e.updatedAt = stamp;
