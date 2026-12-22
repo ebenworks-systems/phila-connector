@@ -34,6 +34,9 @@ every person, worker and facility in it is made up.
 | `programmes` | object | Care-programme register values, below | EpisodeOfCare, Observation, Immunization |
 | `demo` | boolean | A demonstration record | callers remove these before export |
 
+A `GREEN` record whose `flags` name a danger sign that was not checked (`Danger sign not checked: ...`) is exported with the
+outcome text `Danger sign check incomplete` and no `qualitativeRisk`.
+
 A RiskAssessment carries triage support for a health worker. It is never a diagnosis.
 
 ## Consent

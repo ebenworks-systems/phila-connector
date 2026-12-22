@@ -9,6 +9,9 @@ All notable changes to this project are listed here. The project follows [semant
 - Import keeps visits together by the source's own Patient, never by name and village. The FHIR reader now says which
   Patient of the source each record came from, and a person the file does not identify gets a `patientKey` of their
   own, so two people with the same name stay two people.
+- A GREEN visit with a danger sign nobody checked leaves as an outcome of `Danger sign check incomplete` with no
+  `qualitativeRisk`, so no receiving system reads it as low risk. The unchecked signs are named in the note, and reading
+  the bundle back keeps them.
 
 ## [0.1.0] - 2026-11-30
 

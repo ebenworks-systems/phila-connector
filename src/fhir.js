@@ -69,6 +69,8 @@
   var RISK_PROBABILITY = 'http://terminology.hl7.org/CodeSystem/risk-probability';
   var CONSENT_SCOPE = 'http://terminology.hl7.org/CodeSystem/consentscope';
 
+  /* The outcome of an assessment with a danger sign nobody checked: no colour and no risk code (EBE-24779). */
+  var CHECK_INCOMPLETE = 'Danger sign check incomplete';
   var RISK_TO_PROBABILITY = { RED: 'high', YELLOW: 'moderate', GREEN: 'low' };
   var URGENCY_TO_PRIORITY = { immediate: 'stat', 'within 24h': 'urgent', routine: 'routine' };
   var SEX_TO_GENDER = { Female: 'female', Male: 'male' };
@@ -350,6 +352,16 @@
     return obs;
   }
 
+  /* What a person may read for a visit: GREEN with a danger sign nobody checked is no result yet, so it is INCOMPLETE
+   * (TriageEngine.shown, EBE-24779). Without the engine the marks the visit itself carries are read. */
+  function shownOf(e) {
+    var T = root.TriageEngine;
+    if (T && typeof T.shown === 'function') return T.shown(e);
+    var flags = Array.isArray(e.flags) ? e.flags : [], level = typeof e.riskLevel === 'string' ? e.riskLevel : '';
+    var open = level === 'GREEN' && flags.some(function (f) { return typeof f === 'string' && f.indexOf('Danger sign not checked: ') === 0; });
+    return { level: open ? 'INCOMPLETE' : level, recommendation: typeof e.recommendation === 'string' ? e.recommendation : '', flags: flags };
+  }
+
   function buildRiskAssessment(enc, urns) {
     var risk = {
       resourceType: 'RiskAssessment',
@@ -361,16 +373,18 @@
     if (dateTimeOf(enc.capturedAt)) {
       risk.occurrenceDateTime = enc.capturedAt;
     }
-    if (nonEmpty(enc.riskLevel)) {
-      var prediction = { outcome: { text: enc.riskLevel } };
-      if (pick(RISK_TO_PROBABILITY, enc.riskLevel)) {
+    var seen = shownOf(enc);
+    if (nonEmpty(seen.level)) {
+      // No risk code while a danger sign is unchecked: 'low' would be a result nobody has.
+      var prediction = { outcome: { text: seen.level === 'INCOMPLETE' ? CHECK_INCOMPLETE : seen.level } };
+      if (pick(RISK_TO_PROBABILITY, seen.level)) {
         prediction.qualitativeRisk = {
-          coding: [{ system: RISK_PROBABILITY, code: pick(RISK_TO_PROBABILITY, enc.riskLevel) }]
+          coding: [{ system: RISK_PROBABILITY, code: pick(RISK_TO_PROBABILITY, seen.level) }]
         };
       }
       risk.prediction = [prediction];
     }
-    var flags = isArray(enc.flags) ? enc.flags.filter(nonEmpty).join('; ') : '';
+    var flags = isArray(seen.flags) ? seen.flags.filter(nonEmpty).join('; ') : '';
     if (flags) {
       risk.note = [{ text: flags }];
     }
@@ -405,7 +419,7 @@
       request.performer = [ref(urns.destination)];
     }
     var notes = [];
-    if (nonEmpty(enc.recommendation)) notes.push(enc.recommendation);
+    if (nonEmpty(shownOf(enc).recommendation)) notes.push(shownOf(enc).recommendation);
     var outcome = enc.referralOutcome;
     if (outcome && typeof outcome === 'object' && nonEmpty(outcome.status)) {
       if (pick(OUTCOME_TO_STATUS, outcome.status)) request.status = pick(OUTCOME_TO_STATUS, outcome.status);
@@ -1008,7 +1022,8 @@
   function applyRisk(d, r) {
     var p = arrOf(r.prediction)[0];
     var text = p && p.outcome ? textOf(p.outcome).toUpperCase() : '';
-    var level = pick(RISK_LEVELS, text) ? text : '';
+    // Stored as GREEN, as every version of the record format knows it; the note's marks keep it from being shown as one.
+    var level = pick(RISK_LEVELS, text) ? text : text === CHECK_INCOMPLETE.toUpperCase() ? 'GREEN' : '';
     if (!level && p) {
       var prob = codesOf(p.qualitativeRisk, RISK_PROBABILITY)[0];
       level = pick(PROBABILITY_TO_RISK, prob) || '';

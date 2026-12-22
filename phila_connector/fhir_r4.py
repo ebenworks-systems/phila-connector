@@ -537,6 +537,57 @@ def build_glucose_obs(enc, urns):
     return obs
 
 
+# What a person may read for a visit (TriageEngine.shown in web/triage-engine.js, EBE-24779). The record keeps GREEN when a
+# danger sign was not checked, because older apps know three colours only; nobody is shown Green for it.
+CHECK_INCOMPLETE = "Danger sign check incomplete"
+NOT_CHECKED = "Danger sign not checked: "
+DANGER_SIGNS = (
+    ("unconscious_convulsing", "Unconscious or convulsing", False),
+    ("unable_drink_feed", "Unable to drink, feed, or keep anything down", False),
+    ("chest_indrawing", "Severe chest indrawing / respiratory distress", False),
+    ("vaginal_bleeding", "Vaginal bleeding in pregnancy", True),
+    ("severe_headache_vision", "Severe headache or blurred vision", True),
+    ("swollen_hands_face", "Swollen hands or face", True),
+)
+
+
+def _yes(v):
+    if isinstance(v, str):
+        return js_trim(v).lower() in ("true", "yes", "y", "1")
+    return v is True or (is_num(v) and v == 1)
+
+
+def _answered(v):
+    if isinstance(v, str):
+        return js_trim(v).lower() in ("true", "false", "yes", "no", "y", "n", "1", "0")
+    return isinstance(v, bool) or (is_num(v) and v in (0, 1))
+
+
+def shown(record):
+    """The level, the advice and the flags to show for a stored visit: GREEN with a danger sign nobody checked is INCOMPLETE."""
+    level, advice, flags = get(record, "riskLevel"), get(record, "recommendation"), get(record, "flags")
+    level = level if isinstance(level, str) else ""
+    out = {"level": level, "recommendation": advice if isinstance(advice, str) else "", "flags": arr_of(flags)}
+    if level != "GREEN":
+        return out
+    if any(isinstance(f, str) and f.startswith(NOT_CHECKED) for f in out["flags"]):
+        return dict(out, level="INCOMPLETE")
+    answers = get(record, "answers")
+    if not truthy(get(record, "engineVersion")) or truthy(get(record, "demo")) or not isinstance(answers, (dict, list)):
+        return out
+    names = [name for sign, name, pregnant in DANGER_SIGNS
+             if (not pregnant or _yes(get(answers, "pregnant"))) and not _answered(get(answers, sign))]
+    if not names:
+        return out
+    return {
+        "level": "INCOMPLETE",
+        "recommendation": "DANGER SIGN CHECK INCOMPLETE: Not all danger signs were checked. Not checked: " + "; ".join(names)
+                          + ". Check each unchecked danger sign before the patient leaves. If any danger sign is present, "
+                            "refer the patient immediately.",
+        "flags": [NOT_CHECKED + n for n in names] + out["flags"],
+    }
+
+
 def build_risk_assessment(enc, urns):
     risk = {
         "resourceType": "RiskAssessment",
@@ -547,14 +598,15 @@ def build_risk_assessment(enc, urns):
     }
     if date_time_of(get(enc, "capturedAt")):
         risk["occurrenceDateTime"] = get(enc, "capturedAt")
-    level = get(enc, "riskLevel")
+    seen = shown(enc)
+    level = seen["level"]
     if non_empty(level):
-        prediction = {"outcome": {"text": level}}
+        # No risk code while a danger sign is unchecked: "low" would be a result nobody has.
+        prediction = {"outcome": {"text": CHECK_INCOMPLETE if level == "INCOMPLETE" else level}}
         if truthy(pick(RISK_TO_PROBABILITY, level)):
             prediction["qualitativeRisk"] = {"coding": [{"system": RISK_PROBABILITY, "code": pick(RISK_TO_PROBABILITY, level)}]}
         risk["prediction"] = [prediction]
-    flags = get(enc, "flags")
-    text = "; ".join(f for f in flags if non_empty(f)) if is_array(flags) else ""
+    text = "; ".join(f for f in seen["flags"] if non_empty(f))
     if text:
         risk["note"] = [{"text": text}]
     return risk
@@ -582,8 +634,9 @@ def build_service_request(enc, urns, has_destination):
     if has_destination:
         request["performer"] = [ref(urns["destination"])]
     notes = []
-    if non_empty(get(enc, "recommendation")):
-        notes.append(get(enc, "recommendation"))
+    advice = shown(enc)["recommendation"]
+    if non_empty(advice):
+        notes.append(advice)
     outcome = get(enc, "referralOutcome")
     if truthy(outcome) and typeof(outcome) == "object" and non_empty(get(outcome, "status")):
         status = get(outcome, "status")
@@ -1132,7 +1185,8 @@ def apply_risk(d, r):
     preds = arr_of(get(r, "prediction"))
     p = preds[0] if preds else UNDEF
     text = text_of(get(p, "outcome")).upper() if truthy(_and(p, "outcome")) else ""
-    level = text if truthy(pick(RISK_LEVELS, text)) else ""
+    # Stored as GREEN, as every version of the record format knows it; the note's marks keep it from being shown as one.
+    level = text if truthy(pick(RISK_LEVELS, text)) else "GREEN" if text == CHECK_INCOMPLETE.upper() else ""
     if not level and truthy(p):
         probs = codes_of(get(p, "qualitativeRisk"), RISK_PROBABILITY)
         level = js_or(pick(PROBABILITY_TO_RISK, probs[0] if probs else UNDEF), "")
