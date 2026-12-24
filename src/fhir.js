@@ -69,7 +69,7 @@
   var RISK_PROBABILITY = 'http://terminology.hl7.org/CodeSystem/risk-probability';
   var CONSENT_SCOPE = 'http://terminology.hl7.org/CodeSystem/consentscope';
 
-  /* The outcome of an assessment with a danger sign nobody checked: no colour and no risk code (EBE-24779). */
+  /* The outcome of an assessment with a danger sign nobody checked: no colour and no risk code. */
   var CHECK_INCOMPLETE = 'Danger sign check incomplete';
   var RISK_TO_PROBABILITY = { RED: 'high', YELLOW: 'moderate', GREEN: 'low' };
   var URGENCY_TO_PRIORITY = { immediate: 'stat', 'within 24h': 'urgent', routine: 'routine' };
@@ -353,7 +353,7 @@
   }
 
   /* What a person may read for a visit: GREEN with a danger sign nobody checked is no result yet, so it is INCOMPLETE
-   * (TriageEngine.shown, EBE-24779). Without the engine the marks the visit itself carries are read. */
+   * (TriageEngine.shown). Without the engine the marks the visit itself carries are read. */
   function shownOf(e) {
     var T = root.TriageEngine;
     if (T && typeof T.shown === 'function') return T.shown(e);

@@ -537,7 +537,7 @@ def build_glucose_obs(enc, urns):
     return obs
 
 
-# What a person may read for a visit (TriageEngine.shown in web/triage-engine.js, EBE-24779). The record keeps GREEN when a
+# What a person may read for a visit (TriageEngine.shown in web/triage-engine.js). The record keeps GREEN when a
 # danger sign was not checked, because older apps know three colours only; nobody is shown Green for it.
 CHECK_INCOMPLETE = "Danger sign check incomplete"
 NOT_CHECKED = "Danger sign not checked: "
@@ -1846,7 +1846,7 @@ def build(preview, opts=None):
                     e["patientKey"] = who["patientKey"]
             if not truthy(e.get("patientId", UNDEF)) and o.get("issueIds") is not False and not anonymous(e.get("name", UNDEF)):
                 e["patientId"] = new_health_id()
-            # Never from the name (EBE-24538): the source's own Patient when it has one, else the record stands alone.
+            # Never from the name: the source's own Patient when it has one, else the record stands alone.
             if not truthy(e.get("patientKey", UNDEF)) and not anonymous(e.get("name", UNDEF)):
                 e["patientKey"] = "p_" + js_str(js_or(r.get("person"), e["id"])).lower()
         if not truthy(e.get("capturedAt", UNDEF)):
