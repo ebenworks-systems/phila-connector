@@ -64,6 +64,10 @@
       }
      }
     },
+    "sent": {
+     "priority": true,
+     "byRules": true
+    },
     "errors": [],
     "warnings": [],
     "notes": [],
@@ -106,6 +110,10 @@
       }
      }
     },
+    "sent": {
+     "priority": false,
+     "byRules": true
+    },
     "errors": [],
     "warnings": [],
     "notes": [],
@@ -147,6 +155,10 @@
       }
      }
     },
+    "sent": {
+     "priority": false,
+     "byRules": true
+    },
     "errors": [],
     "warnings": [],
     "notes": [],
@@ -178,6 +190,10 @@
       "given": false,
       "at": "2026-11-06T11:00:00.000Z"
      }
+    },
+    "sent": {
+     "priority": true,
+     "byRules": true
     },
     "errors": [],
     "warnings": [],
@@ -212,6 +228,10 @@
        "fhirEpisode": "active"
       }
      }
+    },
+    "sent": {
+     "priority": true,
+     "byRules": true
     },
     "errors": [],
     "warnings": [],
@@ -251,6 +271,10 @@
        "fhirEpisode": "finished"
       }
      }
+    },
+    "sent": {
+     "priority": false,
+     "byRules": true
     },
     "errors": [],
     "warnings": [],
@@ -327,6 +351,10 @@
       }
      }
     },
+    "sent": {
+     "priority": true,
+     "byRules": true
+    },
     "errors": [],
     "warnings": [],
     "notes": [],
@@ -370,6 +398,10 @@
        "lastGlucoseDate": "2026-11-15"
       }
      }
+    },
+    "sent": {
+     "priority": false,
+     "byRules": true
     },
     "errors": [],
     "warnings": [],
@@ -431,6 +463,10 @@
       }
      }
     },
+    "sent": {
+     "priority": false,
+     "byRules": true
+    },
     "errors": [],
     "warnings": [],
     "notes": [],
@@ -464,6 +500,10 @@
       "given": false,
       "at": "2026-11-06T11:00:00.000Z"
      }
+    },
+    "sent": {
+     "priority": true,
+     "byRules": true
     },
     "errors": [],
     "warnings": [
@@ -502,6 +542,10 @@
        "fhirEpisode": "active"
       }
      }
+    },
+    "sent": {
+     "priority": true,
+     "byRules": true
     },
     "errors": [],
     "warnings": [],
@@ -543,6 +587,10 @@
        "fhirEpisode": "finished"
       }
      }
+    },
+    "sent": {
+     "priority": false,
+     "byRules": true
     },
     "errors": [],
     "warnings": [],
@@ -638,7 +686,8 @@
    "importedFrom": {
     "kind": "csv",
     "at": "2026-11-27T10:00:00.000Z",
-    "row": 1
+    "row": 1,
+    "person": "4c032cb0-77cd-4282-988f-94836473a2fd"
    },
    "clinicalNote": "Brought in from earlier records.",
    "synced": false
@@ -687,7 +736,8 @@
    "importedFrom": {
     "kind": "csv",
     "at": "2026-11-27T10:00:00.000Z",
-    "row": 3
+    "row": 3,
+    "person": "735220e7-79fe-49f8-a9af-fc76fe113eb5"
    },
    "clinicalNote": "Brought in from earlier records.",
    "synced": false
@@ -767,7 +817,8 @@
    "importedFrom": {
     "kind": "csv",
     "at": "2026-11-27T10:00:00.000Z",
-    "row": 5
+    "row": 5,
+    "person": "d9a6b211-5449-4228-bd8f-644045bfd2dd"
    },
    "clinicalNote": "Brought in from earlier records.",
    "synced": false
@@ -814,7 +865,8 @@
    "importedFrom": {
     "kind": "csv",
     "at": "2026-11-27T10:00:00.000Z",
-    "row": 6
+    "row": 6,
+    "person": "9ae25445-58cd-4f60-970a-2480efb40fa5"
    },
    "clinicalNote": "Brought in from earlier records. Hypertension closed in the source system.",
    "synced": false

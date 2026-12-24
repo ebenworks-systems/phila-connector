@@ -71,6 +71,8 @@
 
   /* The outcome of an assessment with a danger sign nobody checked: no colour and no risk code. */
   var CHECK_INCOMPLETE = 'Danger sign check incomplete';
+  var NOT_CHECKED = 'Danger sign not checked: ';
+  var RULES = 'Phila WHO-adapted rule engine'; // the method an assessment from Phila's own rules names
   var RISK_TO_PROBABILITY = { RED: 'high', YELLOW: 'moderate', GREEN: 'low' };
   var URGENCY_TO_PRIORITY = { immediate: 'stat', 'within 24h': 'urgent', routine: 'routine' };
   var SEX_TO_GENDER = { Female: 'female', Male: 'male' };
@@ -358,22 +360,25 @@
     var T = root.TriageEngine;
     if (T && typeof T.shown === 'function') return T.shown(e);
     var flags = Array.isArray(e.flags) ? e.flags : [], level = typeof e.riskLevel === 'string' ? e.riskLevel : '';
-    var open = level === 'GREEN' && flags.some(function (f) { return typeof f === 'string' && f.indexOf('Danger sign not checked: ') === 0; });
+    var open = level === 'GREEN' && flags.some(function (f) { return typeof f === 'string' && f.indexOf(NOT_CHECKED) === 0; });
     return { level: open ? 'INCOMPLETE' : level, recommendation: typeof e.recommendation === 'string' ? e.recommendation : '', flags: flags };
   }
 
   function buildRiskAssessment(enc, urns) {
+    var seen = shownOf(enc);
+    var flags = isArray(seen.flags) ? seen.flags.filter(nonEmpty).join('; ') : '';
+    // A visit nobody gave a level has no assessment to send: a final one with no outcome would say the rules had judged it.
+    if (!nonEmpty(seen.level) && !flags) return null;
     var risk = {
       resourceType: 'RiskAssessment',
       status: 'final',
       subject: ref(urns.patient),
       encounter: ref(urns.encounter),
-      method: { text: 'Phila WHO-adapted rule engine' }
+      method: { text: RULES }
     };
     if (dateTimeOf(enc.capturedAt)) {
       risk.occurrenceDateTime = enc.capturedAt;
     }
-    var seen = shownOf(enc);
     if (nonEmpty(seen.level)) {
       // No risk code while a danger sign is unchecked: 'low' would be a result nobody has.
       var prediction = { outcome: { text: seen.level === 'INCOMPLETE' ? CHECK_INCOMPLETE : seen.level } };
@@ -384,7 +389,6 @@
       }
       risk.prediction = [prediction];
     }
-    var flags = isArray(seen.flags) ? seen.flags.filter(nonEmpty).join('; ') : '';
     if (flags) {
       risk.note = [{ text: flags }];
     }
@@ -809,6 +813,64 @@
   }
 
   /* ================================================================== *
+   * A visit whose patient declined to be named
+   * ================================================================== */
+  function plain(v) { return isObject(v) && !isArray(v); }
+  /** `a` with `b`'s own fields over it; `b` alone when either is not a plain object. */
+  function over(a, b) {
+    if (!plain(a) || !plain(b)) return b;
+    var out = {}, k;
+    for (k in a) if (own(a, k)) out[k] = a[k];
+    for (k in b) if (own(b, k)) out[k] = b[k];
+    return out;
+  }
+
+  /* Completed months from a date of birth to the day of `at`; null when either is no date or the birth is the later one. */
+  function monthsOld(dob, at) {
+    var born = /^(\d{4})-(\d{2})-(\d{2})/.exec(nonEmpty(dob) ? dob : ''), day = /^(\d{4})-(\d{2})-(\d{2})/.exec(dayLabelOf(at) || '');
+    if (!born || !day) return null;
+    var months = (day[1] - born[1]) * 12 + (day[2] - born[2]) - (Number(day[3]) < Number(born[3]) ? 1 : 0);
+    return months >= 0 ? months : null;
+  }
+
+  /**
+   * The registers without what they hold themselves about who the person is: a date of birth and a child health card number.
+   * The one rule for it: the visit screens reach it through unnamedVisit, the file import calls it itself. The
+   * nutrition register keeps the age in completed months on the day of the visit, because the arm measurement (MUAC) and
+   * vitamin A rules hold for 6 to 59 months only: without it a baby of four months is counted as malnourished. Anyone of 60
+   * months or more is written as 60: the rules ask no more.
+   */
+  function unnamed(programmes, at) {
+    var out = {};
+    Object.keys(programmes).forEach(function (id) {
+      if (!plain(programmes[id])) { out[id] = programmes[id]; return; }
+      var state = over(programmes[id], {});
+      var months = id === 'nutrition' ? monthsOld(state.dob, at) : null;
+      delete state.dob;
+      delete state.cardNo;
+      if (!Object.keys(state).length) return;
+      if (months !== null) state.ageMonths = Math.min(months, 60);
+      out[id] = state;
+    });
+    return out;
+  }
+
+  /**
+   * `visit` without them for a screen about to save it without a name: the patient declined, or nobody asked and no name is
+   * on it. Else `visit` itself, one that still names somebody nobody asked included (a file brought it in). So
+   * does every record already on a device keep what it holds: the store never calls this.
+   */
+  function unnamedVisit(visit) {
+    var c = visit && visit.consent, p = visit && visit.programmes;
+    if (!c || c.given || !plain(p) || !(c.asked || !nonEmpty(visit.name) || visit.name === '(anonymous)')) return visit;
+    var held = Object.keys(p).some(function (id) { return plain(p[id]) && (own(p[id], 'dob') || own(p[id], 'cardNo')); });
+    if (!held) return visit;
+    var out = over(visit, {}), left = unnamed(p, visit.capturedAt);
+    if (Object.keys(left).length) out.programmes = left; else delete out.programmes;
+    return out;
+  }
+
+  /* ================================================================== *
    * FHIR R4 import: the mirror of the export above
    * ================================================================== *
    * fromBundle(bundle) -> { records, skipped, errors, warnings }
@@ -816,7 +878,9 @@
    * `records` are drafts in the shape web/importer.js checks and writes:
    * { n, line, label, enc, errors, warnings, notes }, one per Encounter, plus
    * one per Patient that has no Encounter (a registration: the person and what
-   * the file says about them). `enc` holds only what the bundle said.
+   * the file says about them). `enc` holds only what the bundle said; `sent` says
+   * what `enc` cannot: whether the referral came with a priority (none is read as
+   * routine) and whether the level is from Phila's own rules.
    *
    * Resources that name an encounter attach to it. Those that name only the
    * patient (the export's RiskAssessment, ServiceRequest, Consent and
@@ -1028,7 +1092,10 @@
       var prob = codesOf(p.qualitativeRisk, RISK_PROBABILITY)[0];
       level = pick(PROBABILITY_TO_RISK, prob) || '';
     }
-    if (level) d.enc.riskLevel = level;
+    if (level) {
+      d.enc.riskLevel = level;
+      d.sent.byRules = isObject(r.method) && r.method.text === RULES;
+    }
     var note = arrOf(r.note)[0];
     if (note && nonEmpty(note.text)) d.enc.flags = note.text.split('; ').filter(nonEmpty);
     return true;
@@ -1045,6 +1112,7 @@
     if (!isReferral(r)) return false;
     var e = d.enc;
     e.referral = true;
+    d.sent.priority = !!pick(PRIORITY_TO_URGENCY, r.priority);
     e.referralUrgency = pick(PRIORITY_TO_URGENCY, r.priority) || 'routine';
     var dest = arrOf(r.performer).map(function (p) { return resolveRef(p, 'Organization'); }).filter(Boolean)[0];
     if (dest && nonEmpty(dest.name)) {
@@ -1073,12 +1141,47 @@
     return true;
   }
 
-  function applyConsent(d, r) {
-    if (r.status === 'active' || r.status === 'rejected') {
-      d.enc.consent = { asked: true, given: r.status === 'active' };
-      if (nonEmpty(r.dateTime)) d.enc.consent.at = r.dateTime;
+  /* The answer a Consent gives to the one question Phila asks: may this record say who the patient is?
+   * Only a Consent for privacy, or one that names no scope, can say yes. A refusal, a privacy Consent that has ended
+   * and one whose base policy is opt-out say no. A draft, a proposed one and one entered in error say nothing. */
+  function applyConsent(d, r, now) {
+    var privacy = r.scope === undefined || r.scope === null || codesOf(r.scope, CONSENT_SCOPE).indexOf('patient-privacy') > -1;
+    var optOut = codesOf(r.policyRule, ACT_CODE).some(function (c) { return c === 'OPTOUT' || c === 'OPTOUTE'; });
+    var yes = r.status === 'active' && privacy && !optOut;
+    var no = r.status === 'rejected' || (privacy && (r.status === 'inactive' || (r.status === 'active' && optOut)));
+    if (yes || no) {
+      var c = { asked: true, given: yes };
+      if (nonEmpty(r.dateTime)) c.at = r.dateTime;
+      d.enc.consent = standing(d.enc.consent, c, now);
+    } else if (r.status === 'active') {
+      d.warnings.push('A Consent that is not for privacy gives no consent in Phila; left out.');
     }
     return true;
+  }
+
+  function answered(c) { return plain(c) && c.asked !== false; }
+
+  /* When a decision counts from, to the second. Where its date is a day, a month or a year, a refusal counts from the
+   * end of it and a yes from the start. A date that is missing, not a FHIR dateTime or still to come dates nothing:
+   * such a refusal is never the earlier decision, and such a yes never the later. */
+  function decidedAt(c, now) {
+    var none = c.given ? -Infinity : Infinity;
+    var m = dateTimeOf(c.at) ? /^([1-9]\d{3})(?:-(\d\d))?(?:-(\d\d))?(?:T(\d\d):(\d\d):(\d\d)(?:\.\d+)?(?:Z|([+-])(\d\d):(\d\d)))?$/.exec(c.at) : null;
+    if (!m) return none;
+    var y = +m[1], mo = +(m[2] || 1) - 1, d = +(m[3] || 1);
+    var t = Date.UTC(y, mo, d, +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    if (m[7]) t -= (m[7] === '-' ? -1 : 1) * (+m[8] * 60 + +m[9]) * 60000;
+    if (t > now + 86400000) return none;
+    if (c.given || m[4]) return t;
+    return (m[3] ? Date.UTC(y, mo, d + 1) : m[2] ? Date.UTC(y, mo + 1, 1) : Date.UTC(y + 1, 0, 1)) - 1000;
+  }
+
+  /* Of two answers about consent, the one that stands: the later. On the same second, and whenever either has no date, the refusal. */
+  function standing(held, sent, now) {
+    if (!answered(sent)) return held;
+    if (!answered(held)) return sent;
+    var a = decidedAt(held, now), b = decidedAt(sent, now);
+    return a > b || (a === b && (!held.given || sent.given)) ? held : sent;
   }
 
   function applyEpisode(d, r) {
@@ -1110,6 +1213,7 @@
     // opts.scope (the sync server's organisation) goes into every record id, so the
     // same source resource sent to two organisations gives two records, not a clash.
     var scope = opts && nonEmpty(opts.scope) ? opts.scope + '|' : '';
+    var now = Date.now();
 
     var items = [];
     var byKey = Object.create(null);
@@ -1141,7 +1245,7 @@
     }
     function newDraft(seed, pItem) {
       var d = { n: out.records.length + 1, line: 0, label: '', enc: { answers: {} },
-        errors: [], warnings: [], notes: [], episodes: [] };
+        sent: { priority: false, byRules: false }, errors: [], warnings: [], notes: [], episodes: [] };
       d.enc.id = 'fhir_' + deterministicUuid(scope + seed);
       if (pItem) {
         // Which Patient of the source this is, so the importer keeps one person's visits together without reading names.
@@ -1218,7 +1322,7 @@
       else if (type === 'Immunization') used = applyImmunization(d, r, onEncounter);
       else if (type === 'RiskAssessment') used = applyRisk(d, r);
       else if (type === 'ServiceRequest') used = applyReferral(d, r, resolveRef);
-      else if (type === 'Consent') used = applyConsent(d, r);
+      else if (type === 'Consent') used = applyConsent(d, r, now);
       else if (type === 'EpisodeOfCare') used = applyEpisode(d, r);
       if (!used) skip(type);
     });
@@ -1244,6 +1348,170 @@
     return out;
   }
 
+  /* ================================================================== *
+   * The same visit again: a file onto the record already held
+   * ================================================================== */
+  /* What is left of a visit when the patient declines: what was measured and decided, and nothing the app may hold about the person. */
+  var CLINICAL = ['id', 'sex', 'answers', 'riskLevel', 'flags', 'suspectedConditions', 'recommendation', 'referral', 'referralUrgency',
+    'referralTo', 'referralOutcome', 'programmes', 'engineVersion', 'consent', 'capturedAt', 'updatedAt', 'chwId', 'chwName',
+    'facilityId', 'setting', 'visitType', 'source', 'importedFrom', 'synced'];
+  var IDENTITY = ['patientId', 'dob', 'phone', 'nationalId', 'sourceId', 'patientKey'];
+  var LEVEL_WORD = { RED: 'Red', YELLOW: 'Yellow', GREEN: 'Green', INCOMPLETE: CHECK_INCOMPLETE };
+
+  /** `a`, then what `b` has that `a` has not. */
+  function union(a, b) { return a.concat(b.filter(function (x) { return a.indexOf(x) < 0; })); }
+
+  /* Each register's own fields, one by one. A new result with no date does not take the date of the one it replaces. */
+  function programmesOnto(old, fresh) {
+    var out = over(plain(old) ? old : {}, {});
+    Object.keys(fresh).forEach(function (id) {
+      var state = fresh[id], was = own(out, id) && plain(out[id]) ? out[id] : {}, merged = over(was, state);
+      PROGRAMME_OBS.forEach(function (m) {
+        if (m.prog === id && own(state, m.field) && m.dateField && !own(state, m.dateField) && state[m.field] !== was[m.field]) delete merged[m.dateField];
+      });
+      ['doses', 'dosesToday'].forEach(function (k) { if (isArray(was[k]) && isArray(state[k])) merged[k] = union(was[k], state[k]); });
+      out[id] = merged;
+    });
+    return out;
+  }
+
+  /* ---- One visit, one person ---- */
+  /* A name's words: lower case, no accents or punctuation, as web/importer.js compares names; as written in another script. */
+  function wordsOf(name) {
+    var t = nonEmpty(name) ? name.toLowerCase() : '';
+    var latin = (typeof t.normalize === 'function' ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : t)
+      .replace(/['\u2019`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    var words = (latin || t).split(/\s+/).filter(Boolean);
+    return latin === 'anonymous' ? [] : words;
+  }
+  /* An identifier's letters and digits; '' for one that names nobody, such as "N/A" or "000". */
+  function numberKey(v) {
+    var k = nonEmpty(v) ? v.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+    return /[1-9]/.test(k) ? k : '';
+  }
+  /* A number too short, or of one digit all through, is one that many people are given: it shows nobody to be the same. */
+  function tellsApart(k) { var d = k.replace(/[^0-9]/g, ''); return d.length > 3 && !/^(\d)\1*$/.test(d); }
+  /* 1 when both say the same, -1 when they differ, 0 when either says nothing. */
+  function agree(a, b) { return !a || !b ? 0 : a === b ? 1 : -1; }
+  /* The source's own Patient of a held visit: from the import, as the visit may be filed under a person who was held already. */
+  function sourceOf(old) {
+    if (plain(old.importedFrom) && nonEmpty(old.importedFrom.person)) return old.importedFrom.person;
+    return nonEmpty(old.patientKey) && /^p_[0-9a-f]{8}-/.test(old.patientKey) ? old.patientKey.slice(2) : '';
+  }
+
+  /**
+   * Whether this file names another person than the visit held under the same id: a source that moved the visit, or two
+   * sources that both call one "Encounter/1". `row` is the file's draft: `enc` as the file says it, `person` its Patient.
+   *
+   * The source's own Patient settles it when the name or the date of birth is the same too and no number disagrees, or when
+   * both are the same: details get corrected. Else another Health ID or national ID is another person. A shared
+   * national ID is not enough: a child is filed under the mother's. Else another date of birth, a name that shares no word,
+   * or another Patient of the source is another person, unless the name is the same: relatives share a surname, and newborn
+   * twins one name. A visit whose patient refused has nothing left to compare, and takes nobody's name. In doubt the two
+   * stay apart.
+   */
+  function otherPerson(old, row) {
+    var e = row.enc, silent = declined(e) && !wordsOf(e.name).length;
+    function hidOf(v) { var k = nonEmpty(v) ? healthIdKey(v) : ''; return k.length === 9 ? k : ''; }
+    var a = wordsOf(old.name), b = wordsOf(e.name);
+    var name = agree(a.slice().sort().join(' '), b.slice().sort().join(' '));
+    var dob = agree(dayLabelOf(old.dob), dayLabelOf(e.dob));
+    var source = agree(sourceOf(old), nonEmpty(row.person) ? row.person : '');
+    var hid = agree(hidOf(old.patientId), hidOf(e.patientId));
+    var nat = agree(numberKey(old.nationalId), numberKey(e.nationalId));
+    var register = agree(numberKey(old.sourceId), numberKey(e.sourceId));
+
+    if (source > 0 && name > 0 && dob > 0) return false;
+    if (hid < 0 || nat < 0) return true;
+    if (hid > 0) return false;
+    if (source > 0 && (silent || (register >= 0 && (name > 0 || dob > 0)))) return false;
+    if (nat > 0 && tellsApart(numberKey(old.nationalId))) return name < 0 && (dob < 0 || (dob === 0 && source < 0));
+    if (dob < 0 || (name < 0 && !a.some(function (w) { return b.indexOf(w) > -1; }))) return true;
+    // Phila's own export of a refusal names nobody, under a Patient of its own.
+    if (source >= 0 || register > 0 || silent) return false;
+    if (name > 0) return newborn(dayLabelOf(old.dob) || dayLabelOf(e.dob), old.capturedAt || e.capturedAt);
+    return a.length + b.length > 0;
+  }
+  /* Whether someone born that day was under a year old at the visit. */
+  function newborn(born, at) { return !!dateOf(born) && !!dateOf(dayLabelOf(at)) && Date.parse(dayLabelOf(at)) - Date.parse(born) < 366 * 86400000; }
+
+  /**
+   * The consent a held visit is left with when a file gives `sent`. No file lifts a refusal, whatever its date: the visit has
+   * nothing left to show that it is the same person's. Else the answer that stands, never with the date of another.
+   */
+  function consentOnto(held, sent, now) {
+    if ((answered(held) && !held.given && !(answered(sent) && !sent.given)) || standing(held, sent, now) !== sent) return held;
+    if (!answered(held) || !held.given !== !sent.given) return sent;
+    var out = over(held, sent);
+    if (!own(sent, 'at')) delete out.at;
+    return out;
+  }
+
+  /**
+   * The visit already held, with what this file carries put onto it, or null when it names another person (otherPerson).
+   * What it leaves out stays as it was.
+   *
+   * `record` is the visit web/importer.js built from the file alone, where everything the file does not carry is a default;
+   * `row.enc` holds only what it carries. A correction that takes something back is made in Phila, where it can be said.
+   */
+  function ontoHeld(old, record, row) {
+    if (otherPerson(old, row)) return null;
+    var said = row.enc, sent = row.sent || {}, out = over(old, {}), k;
+    out.id = record.id;
+    out.updatedAt = record.updatedAt;
+    // A file that refuses consent has given the name up; whether the held one goes too is for the later answer to say.
+    for (k in said) if (own(said, k) && own(record, k) && !(declined(record) && (k === 'name' || k === 'area'))) out[k] = record[k];
+    if (own(said, 'consent')) out.consent = consentOnto(old.consent, record.consent, Date.parse(record.updatedAt));
+    if (!out.capturedAt) out.capturedAt = record.capturedAt;
+    if (healthIdKey(nonEmpty(old.patientId) ? old.patientId : '').length === 9) out.patientId = old.patientId; // the one held stays
+    if (row.action === 'merge') ['patientId', 'patientKey'].forEach(function (f) { if (own(record, f) && !own(out, f)) out[f] = record[f]; });
+    out.answers = over(old.answers, record.answers);
+    if (plain(record.programmes)) out.programmes = programmesOnto(old.programmes, record.programmes);
+
+    // The referral: a priority it did not come with is not routine, and one place's phone is never given to another.
+    if (own(said, 'referral') && !sent.priority && old.referral === true && old.referralUrgency && old.referralUrgency !== 'none') {
+      out.referralUrgency = old.referralUrgency;
+    }
+    [['referralTo', 'name'], ['referralOutcome', 'status']].forEach(function (p) {
+      if (own(said, p[0]) && plain(old[p[0]]) && old[p[0]][p[1]] === record[p[0]][p[1]]) out[p[0]] = over(old[p[0]], record[p[0]]);
+    });
+
+    // The level, and the findings and the advice that were given with it.
+    var before = shownOf(old), level = own(said, 'riskLevel'), flags = own(said, 'flags');
+    if (level) out.engineVersion = record.engineVersion; // the sender's judgement, not the rules' that gave the held one
+    if (level || flags) {
+      // Phila's own rules name every sign left unchecked, so their result settles them; another system's does not.
+      out.flags = union(level && sent.byRules ? [] : before.flags.filter(function (f) {
+        return !(level && flags) || (typeof f === 'string' && f.indexOf(NOT_CHECKED) === 0);
+      }), record.flags);
+    }
+    var notes = row.notes.slice(), advice = old.recommendation;
+    if (before.level && shownOf(out).level !== before.level && !own(said, 'recommendation') && nonEmpty(advice)) {
+      // Advice for one level never stands beside another ("home care" beside RED): it moves to the note, with the level it was for.
+      out.recommendation = '';
+      notes.push('Advice given with the earlier result (' + (pick(LEVEL_WORD, before.level) || before.level) + '): ' + advice);
+    }
+
+    if (declined(out)) {
+      if (declined(record)) {
+        var left = {};
+        CLINICAL.forEach(function (f) { if (own(out, f)) left[f] = out[f]; });
+        left.clinicalNote = record.clinicalNote;
+        out = left;
+      }
+      out.name = '(anonymous)';
+      out.area = '';
+      IDENTITY.forEach(function (f) { delete out[f]; });
+      if (plain(out.importedFrom)) { out.importedFrom = over(out.importedFrom, {}); delete out.importedFrom.person; }
+      if (plain(out.programmes)) out.programmes = unnamed(out.programmes, out.capturedAt);
+      if (plain(out.programmes) && !Object.keys(out.programmes).length) delete out.programmes;
+    }
+    var note = typeof out.clinicalNote === 'string' ? out.clinicalNote : '';
+    var fresh = notes.filter(function (n) { return note.indexOf(n) < 0; });
+    if (fresh.length) out.clinicalNote = (note ? [note] : []).concat(fresh).join(' ');
+    return out;
+  }
+
   root.PhilaFHIR = {
     version: VERSION,
     encounterToBundle: encounterToBundle,
@@ -1251,7 +1519,12 @@
     transactionBundle: transactionBundle,
     serverResources: serverResources,
     pushBundle: pushBundle,
-    fromBundle: fromBundle
+    unnamed: unnamed,
+    unnamedVisit: unnamedVisit,
+    fromBundle: fromBundle,
+    otherPerson: otherPerson,
+    consentOnto: consentOnto,
+    ontoHeld: ontoHeld
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 

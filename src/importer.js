@@ -1209,7 +1209,7 @@
   /* Likely matches for one draft: [{ reasons, strong, who }]. Strong means the
    * same identifier, or the same name and date of birth; a shared phone alone is
    * weak (one phone often serves a household). */
-  function findMatches(enc, idx, hid, inFile, identityOff) {
+  function findMatches(enc, idx, hid, inFile, identityOff, person) {
     var found = {}, order = [];
     function hit(who, reason, strong) {
       if (!who) return;
@@ -1218,25 +1218,40 @@
       if (m.reasons.indexOf(reason) < 0) m.reasons.push(reason);
       if (strong) m.strong = true;
     }
+    // A child is often registered under the mother's national ID: the number settles it unless the rest names someone else.
+    function byNumber(w) {
+      return !root.PhilaFHIR || !root.PhilaFHIR.otherPerson(
+        { name: w.name, dob: w.dob, nationalId: w.nationalId, patientKey: w.person ? 'p_' + w.person : w.patientKey, capturedAt: enc.capturedAt },
+        { enc: { name: enc.name, dob: enc.dob, nationalId: enc.nationalId }, person: person });
+    }
     function each(list, reason, strong) { arr(list).forEach(function (w) { hit(w, reason, typeof strong === 'function' ? strong(w) : strong); }); }
     // The same record id (a FHIR bundle brought in twice) needs no personal data to match.
     if (enc.id != null && idx.enc[enc.id]) hit(idx.enc[enc.id], 'already brought in', true);
     if (identityOff) return order.map(function (k) { return found[k]; });
     var pid = hid.normaliseHealthId(enc.patientId);
     if (pid.length === 9) each(idx.hid[pid], 'same Health ID', true);
-    each(idx.nat[idKey(enc.nationalId)], 'same national ID', true);
+    each(idx.nat[idKey(enc.nationalId)], 'same national ID', byNumber);
     each(idx.src[idKey(enc.sourceId)], 'same number in the old register', function (w) { return sharesNameToken(w.name, enc.name); });
     if (!anonymous(enc.name) && enc.dob) each(idx.nameDob[nameKey(enc.name) + '|' + enc.dob], 'same name and date of birth', true);
     each(idx.phone[phoneKey(enc.phone)], 'same phone number', false);
     return order.map(function (k) { return found[k]; });
   }
 
+  var DECLINED = 'The file records that consent was declined: kept without name, address, phone, date of birth or identifiers.';
+  var ANOTHER_PERSON = 'This visit is already held under another person. It was left as it is: a file cannot move a visit from one person to another.';
+  var NOT_RECORDED = 'What was sent includes the patient’s refusal of consent. The refusal was NOT recorded, and the visit held was left as it is. ' +
+    'To record the refusal, send the same visit again with an empty patient: no name, date of birth, number or anything else about the person.';
+  var REFUSAL_STAYS = 'The refusal of consent stays: nothing sent for a visit already held can remove it. No name, address, phone, date of birth or number was taken from what was sent. ' +
+    'Consent given later is recorded on the patient’s next visit.';
+
+  function refuses(c) { return isObj(c) && c.asked !== false && !c.given; }
+
   /* The checks every draft passes, whichever file it came from. */
   function checkDraft(d, now, hid) {
     var e = d.enc;
     var todayLabel = today(now);
     if (e.consent && e.consent.asked && !e.consent.given) {
-      d.warnings.push('The file records that consent was declined: kept without name, address, phone, date of birth or identifiers.');
+      d.warnings.push(DECLINED);
     }
     if (str(e.patientId)) {
       if (hid.validHealthId(e.patientId)) e.patientId = hid.formatHealthId(e.patientId);
@@ -1258,6 +1273,22 @@
     }
   }
 
+  /* A visit whose id is known already, on this device or earlier in the file: it must be the same person's,
+   * and what this file does to the consent held is said before anyone chooses. Only PhilaFHIR gives a draft an id. */
+  function checkAgainstHeld(d, seen, now) {
+    var F = root.PhilaFHIR, e = d.enc, held = seen[seen.length - 1].consent;
+    if (seen.some(function (x) { return F.otherPerson(x, d); })) d.errors.push(ANOTHER_PERSON);
+    var changes = '';
+    if (refuses(held)) {
+      if (!refuses(e.consent) && (e.consent || !anonymous(e.name) || e.patientId || e.nationalId || e.sourceId || e.dob || e.phone || e.area)) changes = REFUSAL_STAYS;
+    } else if (refuses(e.consent)) {
+      if (d.errors.length) d.errors.push(NOT_RECORDED);
+      else if (F.consentOnto(held, e.consent, now.getTime()).given) changes = 'The visit held has a yes to consent dated after the refusal in the file, so the yes stays.';
+    }
+    if (d.errors.length || changes) d.warnings = d.warnings.filter(function (w) { return w !== DECLINED; });
+    if (changes && !d.errors.length) d.warnings.push(changes);
+  }
+
   /**
    * Check drafts and look for the same person on this device or earlier in the
    * file. Returns { kind, fileName, rows, counts, registers }; each row gains
@@ -1271,6 +1302,8 @@
     var hid = hidApi(o);
     var idx = existingIndex(o.existing, hid);
     var fileIdx = newIndex();
+    var visits = Object.create(null); // by record id: the visit held, then this file's own
+    arr(o.existing).forEach(function (x) { if (isObj(x) && x.id != null) visits[x.id] = [x]; });
     var rows = arr(drafts).map(function (d) {
       if (!isArr(d.errors)) d.errors = [];
       if (!isArr(d.warnings)) d.warnings = [];
@@ -1278,13 +1311,27 @@
       if (!isObj(d.enc)) d.enc = {};
       checkDraft(d, now, hid);
       var e = d.enc;
+      if (e.id != null) {
+        var before = visits[e.id];
+        if (before) checkAgainstHeld(d, before, now);
+        if (!d.errors.length) {
+          var asHeld = clone(e);
+          if (d.person) asHeld.patientKey = 'p_' + d.person;
+          if (before) {
+            var was = before[before.length - 1].consent;
+            asHeld.consent = e.consent ? root.PhilaFHIR.consentOnto(was, e.consent, now.getTime()) : was;
+          }
+          visits[e.id] = (before || []).concat([asHeld]);
+        }
+      }
       var declined = e.consent && e.consent.asked && !e.consent.given;
       // A declined consent keeps no identity, so it is matched on its record id only.
-      d.matches = findMatches(e, idx, hid, false, declined).concat(declined ? [] : findMatches(e, fileIdx, hid, true));
+      // A visit of another person is a problem, and is not offered as the same one.
+      d.matches = d.errors.indexOf(ANOTHER_PERSON) > -1 ? [] : findMatches(e, idx, hid, false, declined, d.person).concat(declined ? [] : findMatches(e, fileIdx, hid, true, false, d.person));
       d.action = d.errors.length ? 'skip' : (d.matches.some(function (m) { return m.strong; }) ? 'skip' : 'import');
       if (!declined && !d.errors.length) {
         indexPerson(fileIdx, { key: 'row:' + d.n, row: d.n, name: e.name, patientId: e.patientId, dob: e.dob, phone: e.phone,
-          nationalId: e.nationalId, sourceId: e.sourceId, ids: [] }, hid);
+          nationalId: e.nationalId, sourceId: e.sourceId, person: d.person, ids: [] }, hid);
       }
       return d;
     });
@@ -1331,7 +1378,12 @@
    * Turn the rows to write into encounters ready for PhilaStore.save.
    * opts: programmes, now, issueIds (default true: a new patient with no Health
    * ID gets one), staff { facilityId, setting, chwId, chwName } (who brought the
-   * records in, and where they are held).
+   * records in, and where they are held), existing (encounters on this device).
+   *
+   * A visit from a FHIR file keeps its record id, so saving it again saves onto the
+   * one held. With `existing`, such a row is the held visit with what the file
+   * carries put onto it (PhilaFHIR.ontoHeld): what the file leaves out, a level or a
+   * referral above all, is never cleared. A screen must pass it.
    */
   function build(preview, opts) {
     var o = opts || {};
@@ -1343,12 +1395,15 @@
     var file = (preview && preview.fileName) || '';
     var assigned = {};
     var out = [];
+    var held = {};
+    arr(o.existing).forEach(function (x) { if (isObj(x) && x.id != null) held['id:' + x.id] = x; });
     arr(preview && preview.rows).forEach(function (r) {
       if (r.errors.length || (r.action !== 'import' && r.action !== 'merge')) return;
       var e = clone(r.enc) || {};
       if (e.id == null) e.id = newId(now, r.n);
       if (!isObj(e.answers)) e.answers = {};
-      if (!e.riskLevel) e.riskLevel = 'GREEN';
+      // A source that gives no level gives none: nobody triaged this visit here, so it is stored without one and never as Green.
+      if (!e.riskLevel) e.riskLevel = null;
       if (!isArr(e.flags)) e.flags = [];
       if (!isArr(e.suspectedConditions)) e.suspectedConditions = [];
       if (typeof e.recommendation !== 'string') e.recommendation = '';
@@ -1363,6 +1418,8 @@
         // Phila's rule for a declined consent: the record is kept without identity.
         e.name = '(anonymous)'; e.area = '';
         delete e.patientId; delete e.dob; delete e.phone; delete e.nationalId; delete e.sourceId; delete e.patientKey;
+        // The registers keep a date of birth and a card number of their own: one rule, fhir.js.
+        if (isObj(e.programmes)) e.programmes = (root.PhilaFHIR || require('./fhir.js')).unnamed(e.programmes, e.capturedAt || stamp);
       } else {
         if (r.action === 'merge' && r.matches && r.matches.length) {
           var m = r.matches.filter(function (x) { return x.strong; })[0] || r.matches[0];
@@ -1381,6 +1438,7 @@
       if (!e.visitType) e.visitType = 'import';
       e.source = 'import';
       e.importedFrom = { kind: kind, at: stamp, row: r.line || r.n };
+      if (r.person && !declined) e.importedFrom.person = r.person; // the source's own Patient, for the next file (PhilaFHIR.otherPerson)
       if (file) e.importedFrom.file = file;
       if (staff.chwId || staff.chwName) e.importedFrom.by = staff.chwName || staff.chwId;
       var where = file ? 'Brought in from ' + file + (kind === 'csv' ? ', line ' + (r.line || r.n) : '') + '.' : 'Brought in from earlier records.';
@@ -1393,6 +1451,15 @@
         if (!Object.keys(e.programmes).length) delete e.programmes;
       }
       if (!Object.keys(e.answers).length) e.answers = {};
+      if (o.existing) {
+        // Only PhilaFHIR gives a row an id that can be held already, so it is always loaded here.
+        if (held['id:' + e.id]) {
+          e = root.PhilaFHIR.ontoHeld(held['id:' + e.id], e, r);
+          if (!e) { r.errors.push(ANOTHER_PERSON); if (declined) r.errors.push(NOT_RECORDED); return; } // the visit held changed since the check screen
+          e.synced = false;
+        }
+        held['id:' + e.id] = e; // the same visit twice in one file is one visit
+      }
       out.push(e);
       assigned[r.n] = { patientId: e.patientId || '', patientKey: e.patientKey || '' };
     });

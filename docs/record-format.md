@@ -23,7 +23,7 @@ every person, worker and facility in it is made up.
 | `answers.temperature` | number, °C | Body temperature | Observation, LOINC 8310-5, UCUM `Cel` |
 | `answers.systolic_bp`, `answers.diastolic_bp` | number, mmHg | Blood pressure | Observation, LOINC 85354-9 panel with components 8480-6 and 8462-4, UCUM `mm[Hg]` |
 | `answers.glucose` | number, mmol/L | Capillary glucose | Observation, LOINC 14743-9, UCUM `mmol/L` |
-| `riskLevel` | `RED`, `YELLOW`, `GREEN` | The triage support result | `RiskAssessment.prediction.outcome.text`, and `qualitativeRisk` (`high`, `moderate`, `low`) |
+| `riskLevel` | `RED`, `YELLOW`, `GREEN`, or `null` when nobody gave one | The triage support result | `RiskAssessment.prediction.outcome.text`, and `qualitativeRisk` (`high`, `moderate`, `low`) |
 | `flags` | string[] | The reasons the rules gave | `RiskAssessment.note`, joined with `; ` |
 | `recommendation` | string | The advice shown to the health worker | `ServiceRequest.note`, when there is a referral |
 | `referral` | boolean | A referral was made | ServiceRequest |
@@ -36,6 +36,9 @@ every person, worker and facility in it is made up.
 
 A `GREEN` record whose `flags` name a danger sign that was not checked (`Danger sign not checked: ...`) is exported with the
 outcome text `Danger sign check incomplete` and no `qualitativeRisk`.
+
+A record with no `riskLevel` and no `flags` is exported without a RiskAssessment, and importing a visit whose source gives no
+level sets `riskLevel` to `null`.
 
 A RiskAssessment carries triage support for a health worker. It is never a diagnosis.
 

@@ -18,6 +18,7 @@ JSON list of jobs on standard input and prints the answers; the parity test uses
 
 MIT licence. Copyright (c) 2026 Ebenworks Systems (Private) Limited.
 """
+import calendar
 import json
 import math
 import random
@@ -551,6 +552,9 @@ DANGER_SIGNS = (
 )
 
 
+RULES = "Phila WHO-adapted rule engine"  # the method an assessment from Phila's own rules names
+
+
 def _yes(v):
     if isinstance(v, str):
         return js_trim(v).lower() in ("true", "yes", "y", "1")
@@ -589,24 +593,27 @@ def shown(record):
 
 
 def build_risk_assessment(enc, urns):
+    seen = shown(enc)
+    level = seen["level"]
+    text = "; ".join(f for f in seen["flags"] if non_empty(f))
+    # A visit nobody gave a level has no assessment to send: a final one with no outcome would say the rules had judged it.
+    if not non_empty(level) and not text:
+        return None
     risk = {
         "resourceType": "RiskAssessment",
         "status": "final",
         "subject": ref(urns["patient"]),
         "encounter": ref(urns["encounter"]),
-        "method": {"text": "Phila WHO-adapted rule engine"},
+        "method": {"text": RULES},
     }
     if date_time_of(get(enc, "capturedAt")):
         risk["occurrenceDateTime"] = get(enc, "capturedAt")
-    seen = shown(enc)
-    level = seen["level"]
     if non_empty(level):
         # No risk code while a danger sign is unchecked: "low" would be a result nobody has.
         prediction = {"outcome": {"text": CHECK_INCOMPLETE if level == "INCOMPLETE" else level}}
         if truthy(pick(RISK_TO_PROBABILITY, level)):
             prediction["qualitativeRisk"] = {"coding": [{"system": RISK_PROBABILITY, "code": pick(RISK_TO_PROBABILITY, level)}]}
         risk["prediction"] = [prediction]
-    text = "; ".join(f for f in seen["flags"] if non_empty(f))
     if text:
         risk["note"] = [{"text": text}]
     return risk
@@ -1192,6 +1199,7 @@ def apply_risk(d, r):
         level = js_or(pick(PROBABILITY_TO_RISK, probs[0] if probs else UNDEF), "")
     if level:
         d["enc"]["riskLevel"] = level
+        d["sent"]["byRules"] = isinstance(get(r, "method"), dict) and get(get(r, "method"), "text") == RULES
     notes = arr_of(get(r, "note"))
     note = notes[0] if notes else UNDEF
     if truthy(note) and non_empty(get(note, "text")):
@@ -1214,6 +1222,7 @@ def apply_referral(d, r, resolve_ref):
         return False
     e = d["enc"]
     e["referral"] = True
+    d["sent"]["priority"] = truthy(pick(PRIORITY_TO_URGENCY, get(r, "priority")))
     e["referralUrgency"] = js_or(pick(PRIORITY_TO_URGENCY, get(r, "priority")), "routine")
     dests = [x for x in (resolve_ref(p, "Organization") for p in arr_of(get(r, "performer"))) if x is not None]
     if dests and non_empty(get(dests[0], "name")):
@@ -1245,13 +1254,64 @@ def apply_referral(d, r, resolve_ref):
     return True
 
 
-def apply_consent(d, r):
-    status = get(r, "status")
-    if status in ("active", "rejected") and isinstance(status, str):
-        d["enc"]["consent"] = {"asked": True, "given": status == "active"}
+def apply_consent(d, r, now_ms):
+    """The answer a Consent gives to the one question Phila asks: may this record say who the patient is?
+    Only a Consent for privacy, or one that names no scope, can say yes. A refusal, a privacy Consent that has ended
+    and one whose base policy is opt-out say no. A draft, a proposed one and one entered in error say nothing."""
+    status, scope = get(r, "status"), get(r, "scope")
+    privacy = scope is UNDEF or scope is None or "patient-privacy" in codes_of(scope, CONSENT_SCOPE)
+    opt_out = any(c in ("OPTOUT", "OPTOUTE") for c in codes_of(get(r, "policyRule"), ACT_CODE))
+    active = isinstance(status, str) and status == "active"
+    yes = active and privacy and not opt_out
+    no = isinstance(status, str) and (status == "rejected" or (privacy and (status == "inactive" or (active and opt_out))))
+    if yes or no:
+        c = {"asked": True, "given": yes}
         if non_empty(get(r, "dateTime")):
-            d["enc"]["consent"]["at"] = get(r, "dateTime")
+            c["at"] = get(r, "dateTime")
+        d["enc"]["consent"] = standing(d["enc"].get("consent", UNDEF), c, now_ms)
+    elif active:
+        d["warnings"].append("A Consent that is not for privacy gives no consent in Phila; left out.")
     return True
+
+
+def answered(c):
+    return isinstance(c, dict) and get(c, "asked") is not False
+
+
+_DECIDED = re.compile(r"([1-9][0-9]{3})(?:-([0-9]{2}))?(?:-([0-9]{2}))?"
+                      r"(?:T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.[0-9]+)?(?:Z|([+-])([0-9]{2}):([0-9]{2})))?")
+
+
+def decided_at(c, now_ms):
+    """When a decision counts from, to the second. Where its date is a day, a month or a year, a refusal counts from the
+    end of it and a yes from the start. A date that is missing, not a FHIR dateTime or still to come dates nothing:
+    such a refusal is never the earlier decision, and such a yes never the later."""
+    given = truthy(get(c, "given"))
+    none = -math.inf if given else math.inf
+    m = _DECIDED.fullmatch(get(c, "at")) if date_time_of(get(c, "at")) else None
+    if not m:
+        return none
+    y, mo, d, h, mi, s = (int(m.group(i) or (1 if i < 4 else 0)) for i in range(1, 7))
+    t = calendar.timegm((y, mo, d, h, mi, s))
+    if m.group(7):
+        t -= (-1 if m.group(7) == "-" else 1) * (int(m.group(8)) * 60 + int(m.group(9))) * 60
+    if t * 1000 > now_ms + 86400000:
+        return none
+    if given or m.group(4):
+        return t
+    if m.group(3):
+        return t + 86400 - 1
+    return calendar.timegm((y + 1, 1, 1, 0, 0, 0) if not m.group(2) or mo == 12 else (y, mo + 1, 1, 0, 0, 0)) - 1
+
+
+def standing(held, sent, now_ms):
+    """Of two answers about consent, the one that stands: the later. On the same second, and whenever either has no date, the refusal."""
+    if not answered(sent):
+        return held
+    if not answered(held):
+        return sent
+    a, b = decided_at(held, now_ms), decided_at(sent, now_ms)
+    return held if a > b or (a == b and (not truthy(get(held, "given")) or truthy(get(sent, "given")))) else sent
 
 
 def apply_episode(d, r):
@@ -1293,6 +1353,7 @@ def from_bundle(bundle, opts=UNDEF, trace=None):
 
     sc = get(opts, "scope") if truthy(opts) else opts
     scope = sc + "|" if non_empty(sc) else ""
+    now_ms = int(time.time() * 1000)
 
     items, by_key = [], {}
     for i, en in enumerate(arr_of(get(bundle, "entry"))):
@@ -1336,7 +1397,7 @@ def from_bundle(bundle, opts=UNDEF, trace=None):
 
     def new_draft(seed, p_item, kind):
         d = {"n": len(out["records"]) + 1, "line": 0, "label": "", "enc": {"answers": {}},
-             "errors": [], "warnings": [], "notes": [], "episodes": []}
+             "sent": {"priority": False, "byRules": False}, "errors": [], "warnings": [], "notes": [], "episodes": []}
         d["enc"]["id"] = "fhir_" + deterministic_uuid(scope + seed)
         if p_item is not None:
             # Which Patient of the source this is, so the import keeps one person's visits together without reading names.
@@ -1427,7 +1488,7 @@ def from_bundle(bundle, opts=UNDEF, trace=None):
         elif rtype == "ServiceRequest":
             used = apply_referral(d, r, resolve_ref)
         elif rtype == "Consent":
-            used = apply_consent(d, r)
+            used = apply_consent(d, r, now_ms)
         elif rtype == "EpisodeOfCare":
             used = apply_episode(d, r)
         if not used:
@@ -1642,7 +1703,7 @@ def shares_name_token(a, b):
     return any(t and t in y for t in x)
 
 
-def find_matches(enc, idx, in_file, identity_off):
+def find_matches(enc, idx, in_file, identity_off, person=None):
     found, order = {}, []
 
     def hit(who, reason, strong):
@@ -1665,6 +1726,14 @@ def find_matches(enc, idx, in_file, identity_off):
         for w in arr_of(lst):
             hit(w, reason, strong(w) if callable(strong) else strong)
 
+    def by_number(w):
+        # A child is often registered under the mother's national ID: the number settles it unless the rest names someone else.
+        said = {k: enc[k] for k in ("name", "dob", "nationalId") if k in enc}
+        known = {k: w.get(k, UNDEF) for k in ("name", "dob", "nationalId")}
+        known["patientKey"] = "p_" + w["person"] if truthy(w.get("person", UNDEF)) else w.get("patientKey", UNDEF)
+        known["capturedAt"] = enc.get("capturedAt", UNDEF)
+        return not other_person(known, {"enc": said, "person": person})
+
     eid = enc.get("id", UNDEF)
     if eid is not None and eid is not UNDEF and js_str(eid) in idx["enc"]:
         hit(idx["enc"][js_str(eid)], "already brought in", True)
@@ -1673,7 +1742,7 @@ def find_matches(enc, idx, in_file, identity_off):
     pid = hid_norm(enc.get("patientId", UNDEF))
     if len(pid) == 9:
         each(idx["hid"].get(pid), "same Health ID", True)
-    each(idx["nat"].get(id_key(enc.get("nationalId", UNDEF))), "same national ID", True)
+    each(idx["nat"].get(id_key(enc.get("nationalId", UNDEF))), "same national ID", by_number)
     each(idx["src"].get(id_key(enc.get("sourceId", UNDEF))), "same number in the old register",
          lambda w: shares_name_token(w.get("name", UNDEF), enc.get("name", UNDEF)))
     dob = enc.get("dob", UNDEF)
@@ -1681,6 +1750,16 @@ def find_matches(enc, idx, in_file, identity_off):
         each(idx["nameDob"].get(name_key(enc["name"]) + "|" + js_str(dob)), "same name and date of birth", True)
     each(idx["phone"].get(phone_key(enc.get("phone", UNDEF))), "same phone number", False)
     return [found[k] for k in order]
+
+
+DECLINED = "The file records that consent was declined: kept without name, address, phone, date of birth or identifiers."
+ANOTHER_PERSON = ("This visit is already held under another person. It was left as it is: a file cannot move a visit from one "
+                  "person to another.")
+NOT_RECORDED = ("What was sent includes the patient’s refusal of consent. The refusal was NOT recorded, and the visit held was left as it is. "
+                "To record the refusal, send the same visit again with an empty patient: no name, date of birth, number or anything else "
+                "about the person.")
+REFUSAL_STAYS = ("The refusal of consent stays: nothing sent for a visit already held can remove it. No name, address, phone, date of birth "
+                 "or number was taken from what was sent. Consent given later is recorded on the patient’s next visit.")
 
 
 def _declined_consent(e):
@@ -1692,7 +1771,7 @@ def check_draft(d, now_ms):
     e = d["enc"]
     today_label = today(now_ms)
     if _declined_consent(e):
-        d["warnings"].append("The file records that consent was declined: kept without name, address, phone, date of birth or identifiers.")
+        d["warnings"].append(DECLINED)
     if _str(e.get("patientId", UNDEF)):
         if valid_health_id(e["patientId"]):
             e["patientId"] = format_health_id(e["patientId"])
@@ -1714,6 +1793,28 @@ def check_draft(d, now_ms):
     if truthy(dob) and (not re.fullmatch("[0-9]{4}-[0-9]{2}-[0-9]{2}", js_str(dob)) or js_str(dob) > today_label):
         d["warnings"].append("Date of birth " + quote(dob) + " was not read; left blank.")
         del e["dob"]
+
+
+def check_against_held(d, seen, now_ms):
+    """A visit whose id is known already, held here or earlier in the file: it must be the same person's,
+    and what this file does to the consent held is said."""
+    e, held = d["enc"], seen[-1].get("consent", UNDEF)
+    if any(other_person(x, d) for x in seen):
+        d["errors"].append(ANOTHER_PERSON)
+    refuses, changes = declined(e), ""
+    if declined({"consent": held}):
+        if not refuses and (truthy(e.get("consent", UNDEF)) or not anonymous(e.get("name", UNDEF))
+                            or any(truthy(e.get(k, UNDEF)) for k in ("patientId", "nationalId", "sourceId", "dob", "phone", "area"))):
+            changes = REFUSAL_STAYS
+    elif refuses:
+        if d["errors"]:
+            d["errors"].append(NOT_RECORDED)
+        elif truthy(get(consent_onto(held, e["consent"], now_ms), "given")):
+            changes = "The visit held has a yes to consent dated after the refusal in the file, so the yes stays."
+    if d["errors"] or changes:
+        d["warnings"] = [w for w in d["warnings"] if w != DECLINED]
+    if changes and not d["errors"]:
+        d["warnings"].append(changes)
 
 
 def count_rows(rows):
@@ -1745,6 +1846,10 @@ def preview_records(drafts, opts=None):
     now_ms = _now_ms(o)
     idx = existing_index(o.get("existing"))
     file_idx = new_index()
+    visits = {}  # by record id: the visit held, then this file's own
+    for x in arr_of(o.get("existing")):
+        if _is_obj(x) and x.get("id") is not None:
+            visits[js_str(x["id"])] = [x]
     rows = []
     for d in arr_of(drafts):
         for k in ("errors", "warnings", "notes"):
@@ -1754,14 +1859,27 @@ def preview_records(drafts, opts=None):
             d["enc"] = {}
         check_draft(d, now_ms)
         e = d["enc"]
+        if e.get("id") is not None:
+            eid = js_str(e["id"])
+            before = visits.get(eid)
+            if before:
+                check_against_held(d, before, now_ms)
+            if not d["errors"]:
+                as_held = dict(e, patientKey="p_" + d["person"]) if truthy(d.get("person")) else dict(e)
+                if before:
+                    was = before[-1].get("consent", UNDEF)
+                    as_held["consent"] = consent_onto(was, e["consent"], now_ms) if truthy(e.get("consent", UNDEF)) else was
+                visits[eid] = (before or []) + [as_held]
         dec = _declined_consent(e)
-        d["matches"] = find_matches(e, idx, False, dec) + ([] if dec else find_matches(e, file_idx, True, False))
+        # A visit of another person is a problem, and is not offered as the same one.
+        d["matches"] = [] if ANOTHER_PERSON in d["errors"] else (
+            find_matches(e, idx, False, dec, d.get("person")) + ([] if dec else find_matches(e, file_idx, True, False, d.get("person"))))
         d["action"] = "skip" if d["errors"] else ("skip" if any(m["strong"] for m in d["matches"]) else "import")
         if not dec and not d["errors"]:
             index_person(file_idx, {"key": "row:" + str(d["n"]), "row": d["n"], "name": e.get("name", UNDEF),
                                     "patientId": e.get("patientId", UNDEF), "dob": e.get("dob", UNDEF),
                                     "phone": e.get("phone", UNDEF), "nationalId": e.get("nationalId", UNDEF),
-                                    "sourceId": e.get("sourceId", UNDEF), "ids": []})
+                                    "sourceId": e.get("sourceId", UNDEF), "person": d.get("person"), "ids": []})
         rows.append(d)
     registers = {}
     for r in rows:
@@ -1804,6 +1922,7 @@ def build(preview, opts=None):
     kind = js_or(get(preview, "kind"), "csv")
     file_name = js_or(get(preview, "fileName"), "")
     assigned, out = {}, []
+    held = {x["id"]: x for x in arr_of(o.get("existing")) if isinstance(x, dict) and x.get("id") is not None}
     for r in arr_of(get(preview, "rows")):
         if r["errors"] or r.get("action") not in ("import", "merge"):
             continue
@@ -1812,8 +1931,9 @@ def build(preview, opts=None):
             e["id"] = _new_id(now_ms, r["n"])
         if not _is_obj(e.get("answers")):
             e["answers"] = {}
+        # A source that gives no level gives none: nobody triaged this visit here, so it is stored without one and never as Green.
         if not truthy(e.get("riskLevel", UNDEF)):
-            e["riskLevel"] = "GREEN"
+            e["riskLevel"] = None
         if not is_array(e.get("flags")):
             e["flags"] = []
         if not is_array(e.get("suspectedConditions")):
@@ -1835,6 +1955,10 @@ def build(preview, opts=None):
             e["name"], e["area"] = "(anonymous)", ""
             for k in ("patientId", "dob", "phone", "nationalId", "sourceId", "patientKey"):
                 e.pop(k, None)
+            for state in (e["programmes"].values() if isinstance(e.get("programmes"), dict) else ()):
+                if isinstance(state, dict):  # the registers keep a date of birth and a card number of their own
+                    state.pop("dob", None)
+                    state.pop("cardNo", None)
         else:
             if r["action"] == "merge" and r.get("matches"):
                 strong = [x for x in r["matches"] if x["strong"]]
@@ -1861,6 +1985,8 @@ def build(preview, opts=None):
         e["source"] = "import"
         row = js_or(r.get("line", UNDEF), r["n"])
         e["importedFrom"] = {"kind": kind, "at": stamp, "row": row}
+        if truthy(r.get("person")) and not _declined_consent(e):
+            e["importedFrom"]["person"] = r["person"]  # the source's own Patient, for the next update (other_person)
         if file_name:
             e["importedFrom"]["file"] = file_name
         if truthy(staff.get("chwId", UNDEF)) or truthy(staff.get("chwName", UNDEF)):
@@ -1877,8 +2003,225 @@ def build(preview, opts=None):
                     del progs[k]
             if not progs:
                 del e["programmes"]
+        if isinstance(o.get("existing"), list):
+            # The app's import. The server puts an update onto the record under its write lock instead (fhir_api._store).
+            if e["id"] in held:
+                e = onto_held(held[e["id"]], e, r)
+                if e is None:  # the visit held changed since the check
+                    r["errors"] += [ANOTHER_PERSON, NOT_RECORDED] if _declined_consent(r["enc"]) else [ANOTHER_PERSON]
+                    continue
+                e["synced"] = False
+            held[e["id"]] = e
         out.append(e)
         assigned[r["n"]] = {"patientId": js_or(e.get("patientId", UNDEF), ""), "patientKey": js_or(e.get("patientKey", UNDEF), "")}
+    return out
+
+
+# --------------------------------------------------------------------------------------
+# The same visit again: a file or a bundle onto the record already held (web/fhir.js ontoHeld)
+# --------------------------------------------------------------------------------------
+
+# What is left of a visit when the patient declines: what was measured and decided, and nothing the app may hold about the person.
+_CLINICAL = frozenset((
+    "id", "sex", "answers", "riskLevel", "flags", "suspectedConditions", "recommendation", "referral", "referralUrgency",
+    "referralTo", "referralOutcome", "programmes", "engineVersion", "consent", "capturedAt", "updatedAt", "chwId", "chwName",
+    "facilityId", "setting", "visitType", "source", "importedFrom", "synced"))
+_IDENTITY = ("patientId", "dob", "phone", "nationalId", "sourceId", "patientKey")
+_LEVEL_WORD = {"RED": "Red", "YELLOW": "Yellow", "GREEN": "Green", "INCOMPLETE": CHECK_INCOMPLETE}
+
+
+def _over(old, new):
+    return dict(old, **new) if isinstance(old, dict) and isinstance(new, dict) else new
+
+
+def _programmes_onto(old, new):
+    """Each register's own fields, one by one. A new result with no date does not take the date of the one it replaces."""
+    out = dict(old) if isinstance(old, dict) else {}
+    for pid, state in new.items():
+        was = out.get(pid) if isinstance(out.get(pid), dict) else {}
+        merged = dict(was, **state)
+        for m in PROGRAMME_OBS:
+            if m["prog"] == pid and m["field"] in state and m.get("dateField") and m["dateField"] not in state \
+                    and state[m["field"]] != was.get(m["field"]):
+                merged.pop(m["dateField"], None)
+        for doses in ("doses", "dosesToday"):
+            if isinstance(was.get(doses), list) and isinstance(state.get(doses), list):
+                merged[doses] = was[doses] + [d for d in state[doses] if d not in was[doses]]
+        out[pid] = merged
+    return out
+
+
+def _unnamed(programmes):
+    """The registers without what they hold themselves about who the person is: a date of birth and a child health card number."""
+    out = {}
+    for pid, state in programmes.items():
+        if isinstance(state, dict):
+            state = {k: v for k, v in state.items() if k not in ("dob", "cardNo")}
+            if not state:
+                continue
+        out[pid] = state
+    return out
+
+
+def words_of(name):
+    """A name's words: lower case, no accents or punctuation, as the import compares names; as written in another script."""
+    latin = norm(name) if non_empty(name) else ""
+    words = [w for w in re.split(_WS + "+", latin or (name.lower() if non_empty(name) else "")) if w]
+    return [] if latin == "anonymous" else words
+
+
+def number_key(v):
+    """An identifier's letters and digits; "" for one that names nobody, such as "N/A" or "000"."""
+    k = re.sub("[^a-z0-9]", "", v.lower()) if non_empty(v) else ""
+    return k if re.search("[1-9]", k) else ""
+
+
+def tells_apart(k):
+    """A number too short, or of one digit all through, is one that many people are given: it shows nobody to be the same."""
+    digits = re.sub("[^0-9]", "", k)
+    return len(digits) > 3 and len(set(digits)) > 1
+
+
+def _agree(a, b):
+    """1 when both say the same, -1 when they differ, 0 when either says nothing."""
+    return 0 if not a or not b else 1 if a == b else -1
+
+
+_SOURCE_PATIENT = re.compile("p_[0-9a-f]{8}-")
+
+
+def _source_of(old):
+    """The source's own Patient of a held visit: from the import, as the visit may be filed under a person who was held already."""
+    person, key = get(get(old, "importedFrom"), "person"), get(old, "patientKey")
+    if isinstance(get(old, "importedFrom"), dict) and non_empty(person):
+        return person
+    return key[2:] if non_empty(key) and _SOURCE_PATIENT.match(key) else ""
+
+
+def _newborn(born, at):
+    """Whether someone born that day was under a year old at the visit."""
+    b, t = instant_of(born), instant_of(day_label_of(at))
+    return b is not None and t is not None and t - b < 366 * 86400000
+
+
+def other_person(old, row):
+    """Whether this update names another person than the visit held under the same id: a source that moved the visit, or two
+    sources that both call one "Encounter/1". `row` is the draft: `enc` as the file says it, `person` its Patient.
+
+    The source's own Patient settles it when the name or the date of birth is the same too and no number disagrees, or when
+    both are the same: details get corrected. Else another Health ID or national ID is another person. A shared
+    national ID is not enough: a child is filed under the mother's. Else another date of birth, a name that shares no word,
+    or another Patient of the source is another person, unless the name is the same: relatives share a surname, and newborn
+    twins one name. A visit whose patient refused has nothing left to compare, and takes nobody's name. In doubt the two
+    stay apart."""
+    e = row["enc"]
+    a, b = words_of(get(old, "name")), words_of(get(e, "name"))
+    silent = declined(e) and not b
+    hid = _agree(*[k if len(k) == 9 else "" for k in (health_id_key(v) if non_empty(v) else "" for v in (get(old, "patientId"), get(e, "patientId")))])
+    nat, register = (_agree(*[number_key(get(x, k)) for x in (old, e)]) for k in ("nationalId", "sourceId"))
+    name = _agree(" ".join(sorted(a)), " ".join(sorted(b)))
+    dob = _agree(day_label_of(get(old, "dob")), day_label_of(get(e, "dob")))
+    source = _agree(_source_of(old), row.get("person") if non_empty(row.get("person")) else "")
+
+    if source > 0 and name > 0 and dob > 0:
+        return False
+    if hid < 0 or nat < 0:
+        return True
+    if hid > 0:
+        return False
+    if source > 0 and (silent or (register >= 0 and (name > 0 or dob > 0))):
+        return False
+    if nat > 0 and tells_apart(number_key(get(old, "nationalId"))):
+        return name < 0 and (dob < 0 or (dob == 0 and source < 0))
+    if dob < 0 or (name < 0 and not set(a) & set(b)):
+        return True
+    if source >= 0 or register > 0 or silent:  # Phila's own export of a refusal names nobody, under a Patient of its own
+        return False
+    if name > 0:
+        return _newborn(day_label_of(get(old, "dob")) or day_label_of(get(e, "dob")), get(old, "capturedAt") or get(e, "capturedAt"))
+    return bool(a or b)
+
+
+def consent_onto(held, sent, now_ms):
+    """The consent a held visit is left with when an update gives `sent`. No update lifts a refusal, whatever its date: the visit
+    has nothing left to show that it is the same person's. Else the answer that stands, never with the date of another."""
+    lifts = answered(held) and not truthy(get(held, "given")) and not (answered(sent) and not truthy(get(sent, "given")))
+    if lifts or standing(held, sent, now_ms) is not sent:
+        return held
+    if not answered(held) or truthy(get(held, "given")) != truthy(get(sent, "given")):
+        return sent
+    out = dict(held, **sent)
+    if "at" not in sent:
+        out.pop("at", None)
+    return out
+
+
+def onto_held(old, record, row):
+    """The visit already held, with what this update carries put onto it, or None when it names another person (other_person).
+    What it leaves out stays as it was.
+
+    `record` is the visit build() made from the bundle alone, where everything the bundle does not carry is a default;
+    `row["enc"]` holds only what it carries. A correction that takes something back is made in Phila, where it can be said."""
+    if other_person(old, row):
+        return None
+    said, sent = row["enc"], row.get("sent") or {}
+    out = dict(old, id=record["id"], updatedAt=record["updatedAt"])
+    # An update that refuses consent has given the name up; whether the held one goes too is for the later answer to say.
+    out.update((k, record[k]) for k in said if k in record and not (declined(record) and k in ("name", "area")))
+    if "consent" in said:
+        out["consent"] = consent_onto(old.get("consent", UNDEF), record["consent"], instant_of(record["updatedAt"]))
+    if not truthy(out.get("capturedAt", UNDEF)):
+        out["capturedAt"] = record["capturedAt"]
+    if non_empty(get(old, "patientId")) and len(health_id_key(old["patientId"])) == 9:
+        out["patientId"] = old["patientId"]  # the one held stays
+    if row["action"] == "merge":
+        for k in ("patientId", "patientKey"):
+            if k in record:
+                out.setdefault(k, record[k])
+    out["answers"] = _over(old.get("answers"), record["answers"])
+    if isinstance(record.get("programmes"), dict):
+        out["programmes"] = _programmes_onto(old.get("programmes"), record["programmes"])
+
+    # The referral: a priority it did not come with is not routine, and one place's phone is never given to another.
+    if "referral" in said and not sent.get("priority") and old.get("referral") is True and old.get("referralUrgency") not in (None, "", "none"):
+        out["referralUrgency"] = old["referralUrgency"]
+    for k, same in (("referralTo", "name"), ("referralOutcome", "status")):
+        if k in said and isinstance(old.get(k), dict) and old[k].get(same) == record[k].get(same):
+            out[k] = _over(old[k], record[k])
+
+    # The level, and the findings and the advice that were given with it.
+    before, level, flags = shown(old), "riskLevel" in said, "flags" in said
+    if level:
+        out["engineVersion"] = record["engineVersion"]  # the sender's judgement, not the rules' that gave the held one
+    if level or flags:
+        # Phila's own rules name every sign left unchecked, so their result settles them; another system's does not.
+        kept = [] if level and sent.get("byRules") else [f for f in before["flags"] if not (level and flags)
+                                                         or (isinstance(f, str) and f.startswith(NOT_CHECKED))]
+        out["flags"] = kept + [f for f in record["flags"] if f not in kept]
+    notes = list(row["notes"])
+    advice = old.get("recommendation")
+    if before["level"] and shown(out)["level"] != before["level"] and "recommendation" not in said and non_empty(advice):
+        # Advice for one level never stands beside another ("home care" beside RED): it moves to the note, with the level it was for.
+        out["recommendation"] = ""
+        notes.append("Advice given with the earlier result (%s): %s" % (_LEVEL_WORD.get(before["level"], before["level"]), advice))
+
+    if declined(out):
+        if declined(record):
+            out = {k: v for k, v in out.items() if k in _CLINICAL}
+            out["clinicalNote"] = record["clinicalNote"]
+        out["name"], out["area"] = "(anonymous)", ""
+        for k in _IDENTITY:
+            out.pop(k, None)
+        if isinstance(out.get("importedFrom"), dict):
+            out["importedFrom"] = {k: v for k, v in out["importedFrom"].items() if k != "person"}
+        if isinstance(out.get("programmes"), dict):
+            out["programmes"] = _unnamed(out["programmes"])
+            if not out["programmes"]:
+                del out["programmes"]
+    note = out.get("clinicalNote") if isinstance(out.get("clinicalNote"), str) else ""
+    fresh = [n for n in notes if n not in note]
+    if fresh:
+        out["clinicalNote"] = " ".join([x for x in [note] if x] + fresh)
     return out
 
 
@@ -1904,8 +2247,18 @@ def _run(job):
         if not job.get("checks"):
             return parsed
         preview = preview_records(parsed["records"], {"existing": job.get("existing"), "now": job.get("now")})
-        built = build(preview, {"now": job.get("now"), "issueIds": False, "staff": job.get("staff") or {}})
+        opts = {"now": job.get("now"), "issueIds": False, "staff": job.get("staff") or {}}
+        if job.get("again"):  # the file's own visits are held already: onto them
+            for row in preview["rows"]:
+                if not row["errors"]:
+                    row["action"] = job["again"]
+            opts["existing"] = job.get("existing")
+        built = build(preview, opts)
         return {"parsed": {k: parsed[k] for k in ("skipped", "errors", "warnings")}, "preview": preview, "built": built}
+    if op == "person":
+        return other_person(a[0], a[1])
+    if op == "consent":
+        return [consent_onto(*a)]
     if op == "instant":
         return [instant_of(v) for v in a[0]]
     raise ValueError("unknown job " + str(op))

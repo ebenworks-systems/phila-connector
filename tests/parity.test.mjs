@@ -49,9 +49,13 @@ function runJs(original) {
       const parsed = F.fromBundle(a[0], a[1]);
       if (!job.checks) return parsed;
       const preview = I.previewRecords(parsed.records, { existing: job.existing, now: job.now });
-      const built = I.build(preview, { now: job.now, issueIds: false, staff: job.staff || {} });
+      // `again`: the file's own visits are held already, and this is what was chosen for them.
+      if (job.again) for (const row of preview.rows) if (!row.errors.length) row.action = job.again;
+      const built = I.build(preview, { now: job.now, issueIds: false, staff: job.staff || {}, ...(job.again ? { existing: job.existing } : {}) });
       return { parsed: { skipped: parsed.skipped, errors: parsed.errors, warnings: parsed.warnings }, preview, built };
     }
+    case 'person': return F.otherPerson(a[0], a[1]);
+    case 'consent': return [F.consentOnto(a[0], a[1], a[2])];
     default: throw new Error('unknown job ' + job.op);
   }
 }
@@ -257,6 +261,145 @@ test('a re-imported bundle matches its earlier import on the record id alone', (
   compare([job], 're-import');
   const again = runJs(job);
   for (const row of again.preview.rows) assert.ok(row.matches.some((m) => m.reasons.includes('already brought in')), `row ${row.n} is found by its id`);
+});
+
+test('a visit held already takes an update the same way in both, and loses nothing the update leaves out', () => {
+  // One rule in both languages: src/fhir.js ontoHeld and phila_connector/fhir_r4.py onto_held.
+  const r = rng(24991);
+  const jobs = [];
+  let held = 0, kept = 0;
+  for (let i = 0; i < 240; i++) {
+    const records = randomRecords(r, 1 + Math.floor(r() * 4)).filter((e) => e && typeof e === 'object' && !Array.isArray(e));
+    // Half are the case that matters most: a visit referred with advice, and a dated result in a register.
+    for (const e of records) if (r() < 0.5) Object.assign(e, { riskLevel: pickFrom(r, ['RED', 'YELLOW']), referral: true, referralUrgency: 'immediate', recommendation: 'Refer now.', programmes: { hiv: { lastVl: 1200, lastVlDate: '2026-10-03' } } });
+    const whole = F.transactionBundle(records);
+    const first = runJs({ op: 'import', args: [whole], checks: true, existing: [], now: NOW - 86400000, staff: STAFF, again: 'import' }).built;
+    // What a health worker added since, in some of them.
+    for (const e of first) {
+      if (r() < 0.5) Object.assign(e, { treatment: 'Paracetamol', clinicalNote: 'Seen again.', synced: true });
+      if (r() < 0.3) e.answers = { ...e.answers, pregnant: true, chest_indrawing: false, unable_drink_feed: false };
+      if (r() < 0.2) e.flags = [...e.flags, 'Danger sign not checked: Unconscious or convulsing'];
+      if (r() < 0.2) e.riskLevel = pickFrom(r, ['RED', 'YELLOW', 'GREEN', null]);
+    }
+    // The same visits again: some resources gone, some changed, some without their priority, method or level.
+    const next = damage(r, whole);
+    next.entry = next.entry.filter((en) => !en?.resource || ['Patient', 'Encounter'].includes(en.resource.resourceType) || r() < 0.6);
+    for (const en of next.entry) {
+      const res = en?.resource;
+      if (res?.resourceType === 'ServiceRequest' && r() < 0.6) { if (r() < 0.5) delete res.priority; else res.priority = pickFrom(r, ['routine', 'urgent', 'stat', 'soon']); }
+      if (res?.resourceType === 'Observation' && r() < 0.4) { delete res.effectiveDateTime; if (r() < 0.5 && res.valueQuantity) res.valueQuantity.value = 40; }
+      if (res?.resourceType === 'ServiceRequest' && r() < 0.3) delete res.note;
+      if (res?.resourceType === 'RiskAssessment' && r() < 0.5) delete res.method;
+      if (res?.resourceType === 'RiskAssessment' && r() < 0.4) res.prediction = [{ outcome: { text: pickFrom(r, ['RED', 'YELLOW', 'GREEN', 'Danger sign check incomplete']) } }];
+      if (res?.resourceType === 'RiskAssessment' && r() < 0.2) delete res.prediction;
+      if (res?.resourceType === 'Consent' && r() < 0.3) res.status = pickFrom(r, ['active', 'rejected', 'draft']);
+    }
+    const job = { op: 'import', args: [next], checks: true, existing: first, now: NOW, staff: { facilityId: 'SANDBOX-CLINIC-B' }, again: r() < 0.5 ? 'import' : 'merge' };
+    jobs.push(job);
+    const byId = new Map(JSON.parse(JSON.stringify(first)).map((e) => [e.id, e]));
+    const rows = new Map(runJs(job).preview.rows.map((row) => [row.enc.id, row]));
+    for (const e of runJs(job).built) {
+      const was = byId.get(e.id);
+      if (!was) continue;
+      held++;
+      const said = rows.get(e.id).enc;
+      if (was.riskLevel && !said.riskLevel) { kept++; assert.equal(e.riskLevel, was.riskLevel, `bundle ${i}: the level stays`); }
+      if (was.referral && !('referral' in said)) assert.deepEqual([e.referral, e.referralUrgency], [true, was.referralUrgency], `bundle ${i}: the referral stays`);
+      if (was.consent.asked && !was.consent.given && !said.consent) assert.equal(e.name, '(anonymous)', `bundle ${i}: a declined consent stays`);
+    }
+  }
+  assert.ok(held >= 200 && kept >= 40, `the sweep reached held visits (${held}) and levels left out (${kept})`);
+  assert.equal(compare(jobs, 'the same visit again'), jobs.length);
+});
+
+test('which consent stands, and whether a visit is another person’s, are answered the same way in both', () => {
+  const r = rng(25151);
+  const at = () => (r() < 0.8 ? pickFrom(r, DATES) : odd(r));
+  const answer = () => (r() < 0.1 ? odd(r) : { asked: r() < 0.7 ? true : odd(r), given: r() < 0.9 ? r() < 0.5 : odd(r), ...(r() < 0.85 ? { at: at() } : {}), ...(r() < 0.2 ? { share: true } : {}) });
+  const PEOPLE = ['p_61cb9109-b607-43f0-9be7-41f4df6d5945', 'p_c560fa1a-f1be-4ae2-b213-a37de8810635', 'p_imp_1', 'nomvula|ward 4'];
+  const who = () => {
+    const e = {};
+    const set = (k, list, p) => { if (r() < p) e[k] = r() < 0.9 ? pickFrom(r, list) : odd(r); };
+    set('name', [...NAMES, 'Tendai Moyo', '홍 길동', '김 철수', "O'Neil Moyo", '(Anonymous)'], 0.8);
+    set('dob', ['1991-03-14', '1991-03-14T00:00:00Z', '1985-02-03', '1991', '2026-01-10', '2026-02-31', '2027-01-01'], 0.5);
+    set('capturedAt', ['2026-02-01T09:00:00Z', '2027-01-11', '2027-01-10T23:59:59+02:00', '2026-02-31'], 0.7);
+    if (r() < 0.15) e.consent = { asked: r() < 0.8 ? true : odd(r), given: r() < 0.2 };
+    set('patientId', HIDS, 0.3);
+    set('nationalId', ['63-1234567 A 21', '631234567a21', 'N/A', '0000', '99999999', '12', '٣٤٥٦'], 0.4);
+    set('sourceId', ['R-77', 'r77', 'none'], 0.3);
+    return e;
+  };
+  const jobs = [];
+  for (let i = 0; i < 6000; i++) {
+    jobs.push({ op: 'consent', args: [answer(), answer(), NOW] });
+    const old = who();
+    if (r() < 0.7) old.patientKey = r() < 0.9 ? pickFrom(r, PEOPLE) : odd(r);
+    if (r() < 0.4) old.importedFrom = r() < 0.9 ? { kind: 'fhir', person: r() < 0.9 ? pickFrom(r, PEOPLE).slice(2) : odd(r) } : odd(r);
+    jobs.push({ op: 'person', args: [old, { enc: who(), ...(r() < 0.8 ? { person: pickFrom(r, PEOPLE).slice(2) } : {}) }] });
+  }
+  const count = (op, value) => jobs.filter((j) => j.op === op && value(runJs(j), JSON.parse(JSON.stringify(j)).args)).length;
+  assert.ok(count('person', (x) => x) > 500 && count('person', (x) => !x) > 500, 'both answers about the person are reached');
+  const same = (x, y) => canon(x) === canon(y);
+  assert.ok(count('consent', ([x], [held, sent]) => same(x, held) && !same(x, sent)) > 300 && count('consent', ([x], [held, sent]) => same(x, sent) && !same(x, held)) > 300, 'either consent can stand');
+  assert.equal(compare(jobs, 'consent and person'), jobs.length);
+
+  // A new visit beside people already held, some under a shared national ID: the same matches, and the same person filed under.
+  const news = [];
+  let shared = 0;
+  const visit = (e, i, p) => ({ resourceType: 'Bundle', type: 'collection', entry: [
+    { resourceType: 'Patient', id: p, ...(typeof e.name === 'string' ? { name: [{ text: e.name }] } : {}), ...(typeof e.dob === 'string' ? { birthDate: e.dob } : {}), ...(typeof e.nationalId === 'string' ? { identifier: [{ type: { coding: [{ code: 'NI' }] }, value: e.nationalId }] } : {}) },
+    { resourceType: 'Encounter', id: 'v' + i, status: 'finished', subject: { reference: 'urn:uuid:' + p }, period: { start: '2026-02-01T09:00:00Z' } }].map((x) => ({ fullUrl: 'urn:uuid:' + x.id, resource: x })) });
+  const known = () => ({ ...who(), ...(r() < 0.6 ? { nationalId: pickFrom(r, ['63-1234567 A 21', '631234567a21']) } : {}) });
+  for (let i = 0; i < 600; i++) {
+    const existing = runJs({ op: 'import', args: [visit(known(), 1, 'p1')], checks: true, existing: [], now: NOW - 86400000, staff: STAFF, again: 'import' }).built;
+    const next = visit(known(), 2, r() < 0.3 ? 'p1' : 'p2');
+    if (r() < 0.4) next.entry.push(...visit(known(), 3, 'p3').entry);
+    const job = { op: 'import', args: [next], checks: true, existing, now: NOW, staff: STAFF, again: 'merge' };
+    news.push(job);
+    for (const row of runJs(job).preview.rows) if (row.matches.some((m) => m.reasons.join() === 'same national ID' && !m.strong)) shared++;
+  }
+  assert.ok(shared > 50, `the sweep reached a national ID that two people share (${shared})`);
+  assert.equal(compare(news, 'new visits beside people held'), news.length);
+
+  // And whole bundles: two Consents of any status, scope and date, and a Patient that is sometimes someone else.
+  const bundles = [];
+  let others = 0, stays = 0, lost = 0;
+  for (let i = 0; i < 640; i++) {
+    const records = randomRecords(r, 1 + Math.floor(r() * 3)).filter((e) => e && typeof e === 'object' && !Array.isArray(e));
+    const whole = F.transactionBundle(records);
+    const first = runJs({ op: 'import', args: [whole], checks: true, existing: [], now: NOW - 86400000, staff: STAFF, again: 'import' }).built;
+    let next = JSON.parse(JSON.stringify(whole));
+    // The source filed the visits under Patients of other ids.
+    if (r() < 0.4) next = JSON.parse(next.entry.filter((en) => en.resource.resourceType === 'Patient').reduce((text, en) => text.replaceAll(en.fullUrl, en.fullUrl.replace(/.$/, (c) => (c === '0' ? '1' : '0'))), JSON.stringify(next)));
+    for (const e of first) if (r() < 0.4) e.programmes = { ...e.programmes, epi: { dob: '1991-03-14', cardNo: 'EPI-1', doses: ['bcg'] }, cervix: { dob: '1991-03-14' }, odd: odd(r) };
+    for (const en of [...next.entry]) {
+      const res = en.resource;
+      if (res.resourceType === 'Patient' && r() < 0.3) res.name = [{ text: str(r, NAMES) }];
+      if (res.resourceType === 'Patient' && r() < 0.3) res.birthDate = pickFrom(r, ['1991-03-14', '1985-02-03']);
+      if (res.resourceType === 'Patient' && r() < 0.2) res.identifier = [{ type: { coding: [{ code: 'NI' }] }, value: pickFrom(r, ['N/A', '63-1234567 A 21', '9']) }];
+      if (res.resourceType !== 'Consent') continue;
+      const turn = (c) => {
+        c.status = pickFrom(r, ['active', 'active', 'rejected', 'inactive', 'draft', 'entered-in-error', odd(r)]);
+        c.dateTime = at();
+        if (r() < 0.3) c.scope = pickFrom(r, [undefined, null, 'research', { text: 'x' }, { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/consentscope', code: 'research' }] }, odd(r)]);
+        if (r() < 0.2) c.policyRule = r() < 0.7 ? { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: pickFrom(r, ['OPTOUT', 'OPTIN', 'OPTOUTE']) }] } : odd(r);
+      };
+      const second = JSON.parse(JSON.stringify(en));
+      second.fullUrl += '-2';
+      if (r() < 0.5) { turn(second.resource); next.entry.push(second); }
+      turn(res);
+    }
+    if (r() < 0.2) next.entry.push(...JSON.parse(JSON.stringify(next.entry.filter((en) => en.resource.resourceType === 'Encounter'))));
+    const job = { op: 'import', args: [next], checks: true, existing: first, now: NOW, staff: STAFF, again: r() < 0.5 ? 'import' : 'merge' };
+    bundles.push(job);
+    for (const row of runJs(job).preview.rows) {
+      if (row.errors.some((x) => /another person/.test(x))) others++;
+      if (row.warnings.some((x) => /stays/.test(x))) stays++;
+      if (row.errors.some((x) => /NOT recorded/.test(x))) lost++;
+    }
+  }
+  assert.ok(others > 30 && stays > 30 && lost > 5, `the sweep reached other people (${others}), consents that do not count (${stays}) and refusals not recorded (${lost})`);
+  assert.equal(compare(bundles, 'consent and person, whole bundles'), bundles.length);
 });
 
 test('a seeded sweep of awkward records exports the same in both', () => {

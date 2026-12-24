@@ -227,5 +227,17 @@ test('the export itself is unchanged by the import code', () => {
   assert.equal(b.type, 'collection');
   assert.equal(b.entry.filter((e) => e.resource.resourceType === 'Patient').length, 1);
   assert.equal(typeof F.fromBundle, 'function');
-  assert.deepEqual(Object.keys(F).sort(), ['collectionBundle', 'encounterToBundle', 'fromBundle', 'pushBundle', 'serverResources', 'transactionBundle', 'version']);
+  assert.deepEqual(Object.keys(F).sort(), ['collectionBundle', 'consentOnto', 'encounterToBundle', 'fromBundle', 'ontoHeld', 'otherPerson', 'pushBundle', 'serverResources', 'transactionBundle', 'unnamed', 'unnamedVisit', 'version']);
+});
+
+test('a visit whose source gives no triage level is built with none, and leaves without a RiskAssessment', () => {
+  const bundle = { resourceType: 'Bundle', type: 'collection', entry: [
+    { fullUrl: 'urn:uuid:p', resource: { resourceType: 'Patient', id: 'p', name: [{ text: 'Rudo Synthetic' }], birthDate: '1990-05-01' } },
+    { fullUrl: 'urn:uuid:v', resource: { resourceType: 'Encounter', id: 'v', status: 'finished', class: { code: 'AMB' }, subject: { reference: 'urn:uuid:p' }, period: { start: '2026-11-20T09:00:00Z' } } }] };
+  const [none] = importBundle(bundle).built;
+  assert.equal(none.riskLevel, null);
+  const types = F.encounterToBundle(none).entry.map((e) => e.resource.resourceType);
+  assert.ok(types.includes('Encounter') && !types.includes('RiskAssessment'), types.join());
+  bundle.entry.push({ resource: { resourceType: 'RiskAssessment', id: 'r', status: 'final', subject: { reference: 'urn:uuid:p' }, encounter: { reference: 'urn:uuid:v' }, prediction: [{ outcome: { text: 'GREEN' } }] } });
+  assert.equal(importBundle(bundle).built[0].riskLevel, 'GREEN');
 });

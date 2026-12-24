@@ -129,10 +129,13 @@ DHIS2 on your machine unless `PHILA_DHIS2_URL` is set:
 | `fhir.collectionBundle(records)` | `collection_bundle(records)` | A `collection` Bundle |
 | `fhir.serverResources(records)` | `server_resources(records)` | The resources as a FHIR server holds them, with relative references |
 | `fhir.pushBundle(baseUrl, records, { token, headers })` | | POSTs the transaction; resolves `{ ok, status, body, count }` |
+| `fhir.ontoHeld(held, record, row)` | `onto_held(old, record, row)` | The held visit with what a new bundle carries put onto it; what the bundle leaves out stays |
+| `fhir.consentOnto(held, sent, now)` | `consent_onto(held, sent, now_ms)` | Merges consent for one record. A refusal takes precedence; otherwise date and status decide, and the chosen consent keeps its own date |
+| `fhir.otherPerson(held, row)` | `other_person(old, row)` | Checks whether the held visit and incoming row are for different people. When in doubt, keeps them apart |
 | `fhir.fromBundle(bundle, { scope })` | `from_bundle(bundle, opts)` | Bundle to record drafts, with `skipped`, `errors` and `warnings` |
 | `importer.previewRecords(drafts, { existing, now })` | `preview_records(drafts, opts)` | Checks each draft and finds likely duplicates; `counts` sums them up |
 | `importer.setAction(preview, n, 'merge')` | | Files a row under the person it matched |
-| `importer.build(preview, { now, issueIds, staff })` | `build(preview, opts)` | The records to store, tagged `source: 'import'` |
+| `importer.build(preview, { now, issueIds, staff, existing })` | `build(preview, opts)` | The records to store, tagged `source: 'import'`. With `existing`, a visit held already is filled in, never replaced |
 | `importer.parseCsv(text)`, `suggestMapping`, `fromTable` | | A spreadsheet or register saved as CSV, read into drafts |
 | `createDhis2Client({ url, authorization })` | | A client for one DHIS2 instance |
 | `dhis2FromEnv(tenant, env)` | | The same, configured from `PHILA_DHIS2_*` variables; answers `{ status, client }` |

@@ -12,6 +12,23 @@ All notable changes to this project are listed here. The project follows [semant
 - A GREEN visit with a danger sign nobody checked leaves as an outcome of `Danger sign check incomplete` with no
   `qualitativeRisk`, so no receiving system reads it as low risk. The unchecked signs are named in the note, and reading
   the bundle back keeps them.
+- A record whose source gives no triage level is built with `riskLevel: null`. It leaves without a RiskAssessment, so a
+  receiving system never reads a level that nobody gave.
+- A visit brought in again is filled in, never replaced. Pass the records you hold to `build` as `existing`, and a visit
+  held under the same record id takes what the new file carries and keeps everything it leaves out: its level, referral,
+  advice, answers, register fields and a declined consent. `ontoHeld` (`onto_held` in Python) is the same rule for one
+  record, for a server that reads the held record under its own write lock.
+- A FHIR bundle or CSV file never lifts a held refusal, whatever the date. If neither consent is a refusal, date and
+  status decide; the chosen consent keeps its own date. An incoming refusal is taken. If it cannot be recorded on the
+  named visit, the row gets an error saying it was not recorded. For one record, use `consentOnto(held, sent, now)`
+  (`consent_onto(held, sent, now_ms)` in Python).
+- Reusing a held visit's record id for another person gives the row an error and leaves the visit alone.
+  `otherPerson(held, row)` (`other_person(old, row)` in Python) compares the source's Patient, Health ID, national ID,
+  register number, name and date of birth, keeping people apart when in doubt. A shared national ID links a new visit
+  only if name or birth date also agrees: children are often filed under their mother's.
+- A record created by an import keeps the id of the source's Patient in `importedFrom.person` so a later file can be
+  matched to it. When a visit's patient has refused consent, the library removes the birth date and card number from that
+  visit's programme registers.
 
 ## [0.1.0] - 2026-11-30
 
