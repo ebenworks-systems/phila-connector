@@ -421,3 +421,31 @@ test('stray keys in a file cannot reach an object prototype', () => {
   assert.equal(({}).x, undefined);
   assert.equal(built[0].name, 'Ana Sithole');
 });
+
+/* The immunisation, nutrition and cervical registers keep a date of birth of their own, and immunisation a card number. */
+const CARE = {
+  epi: [{ id: 'cardNo', label: 'Child health card number', type: 'text' }],
+  nutrition: [{ id: 'muac', label: 'MUAC (cm)', type: 'number' }],
+};
+const CARE_OPTS = {
+  now: NOW,
+  programmes: { get: (id) => (CARE[id] ? { id, label: id } : null), fields: (id) => structuredClone(CARE[id] || []) },
+};
+
+test('a declined consent keeps no date of birth and no card number in the care registers', () => {
+  const csv = 'Name,Date of birth,Consent,Child health card number,Arm circumference\n'
+    + 'Ana Sithole,2025-09-10,no,CH-0001,12.1\n'
+    + 'Rudo Ncube,2018-01-05,no,CH-0002,14.0\n'
+    + 'Bongani Dube,2025-09-10,yes,CH-0003,12.1\n'
+    + 'Tendai Moyo,2025-09-10,,CH-0004,12.1\n';
+  const t = I.parseCsv(csv);
+  const m = I.suggestMapping(t, CARE_OPTS);
+  const [young, older, yes, notAsked] = I.build(I.previewRecords(I.fromTable(t, m, CARE_OPTS), CARE_OPTS), CARE_OPTS);
+  // The card number and the date of birth go. Nutrition keeps the age at the visit in whole months, and 60 for anyone older.
+  assert.deepEqual(young.programmes, { nutrition: { muac: 12.1, ageMonths: 14 } });
+  assert.deepEqual(older.programmes, { nutrition: { muac: 14, ageMonths: 60 } });
+  // Consent given, or nobody asked: imported as before.
+  for (const [e, cardNo] of [[yes, 'CH-0003'], [notAsked, 'CH-0004']]) {
+    assert.deepEqual(e.programmes, { epi: { cardNo, dob: '2025-09-10' }, nutrition: { muac: 12.1, dob: '2025-09-10' } });
+  }
+});
